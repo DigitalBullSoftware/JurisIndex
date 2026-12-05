@@ -309,8 +309,16 @@ export default async function maintenance({ live }) {
       if (bi) bi.onclick = async () => {
         if (!(await confirmDlg('Atualizar para a versão ' + r.latest + '?', 'A aplicação vai descarregar a atualização, fechar-se e abrir o instalador. Os seus documentos não são tocados. Guarde o que estiver a fazer.', 'Descarregar e instalar'))) return;
         bi.disabled = true; bi.textContent = 'A descarregar…';
-        try { await api('/update/install', jsonOpts('POST', {})); out.innerHTML = '<div class="notice ok">Atualização descarregada. A aplicação vai fechar e o instalador vai abrir.</div>'; }
-        catch (e) { bi.disabled = false; bi.textContent = 'Descarregar e instalar'; toast(e.message, true); }
+        // enquanto descarrega, mostra «45 de 121 MB (37 %)»
+        const mb = (n) => Math.round(n / 1048576);
+        const poll = setInterval(async () => {
+          try {
+            const p = await api('/update/progress');
+            if (p.active && p.done) bi.textContent = p.total ? `A descarregar… ${mb(p.done)} de ${mb(p.total)} MB (${Math.min(100, Math.floor((p.done / p.total) * 100))} %)` : `A descarregar… ${mb(p.done)} MB`;
+          } catch { /* o servidor pode já estar a fechar */ }
+        }, 500);
+        try { await api('/update/install', jsonOpts('POST', {})); clearInterval(poll); out.innerHTML = '<div class="notice ok">Atualização descarregada. A aplicação vai fechar e o instalador vai abrir.</div>'; }
+        catch (e) { clearInterval(poll); bi.disabled = false; bi.textContent = 'Descarregar e instalar'; toast(e.message, true); }
       };
     } catch (e) { out.innerHTML = `<div class="notice err">${esc(e.message)}</div>`; }
   };

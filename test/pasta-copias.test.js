@@ -145,3 +145,21 @@ test('sugestão de data a partir do texto e «quis dizer…?» da pesquisa', asy
   assert.equal((await j('/api/search?q=' + encodeURIComponent('zzzzzzzz'))).body.didYouMean ?? null, null);
   for (const q of ['"', 'a', 'ç'.repeat(300), '12345', '--', 'hipotexa"']) assert.equal((await j('/api/search?q=' + encodeURIComponent(q))).status, 200, q);
 });
+
+test('descarregamento da atualização: o andamento sobe até ao tamanho total e fica inativo no fim (também em caso de erro)', async () => {
+  const { downloadInstaller, downloadProgress } = await import('../src/update.js');
+  const { createHash } = await import('node:crypto');
+  const data = Buffer.alloc(300_000, 7);
+  const sha = createHash('sha256').update(data).digest('hex');
+  const url = 'https://github.com/x/y/releases/download/v1/JurisIndex-Setup-1.exe';
+  const dest = path.join(DATA, 'progresso.exe');
+  const mk = (buf, len) => async () => ({ ok: true, url, headers: new Headers(len === undefined ? {} : { 'content-length': String(len) }), body: new Response(buf).body });
+  assert.deepEqual((await j('/api/update/progress')).body, { active: false, done: 0, total: 0 }, 'sem descarregamento: tudo a zero');
+  await downloadInstaller({ url, sha256: sha, dest, fetchImpl: mk(data, data.length) });
+  assert.deepEqual({ ...downloadProgress }, { active: false, done: data.length, total: data.length });
+  await downloadInstaller({ url, sha256: sha, dest, fetchImpl: mk(data) });
+  assert.equal(downloadProgress.total, 0, 'sem tamanho conhecido, o total fica a 0 (o ecrã mostra só os MB)');
+  await assert.rejects(() => downloadInstaller({ url, sha256: sha, dest, fetchImpl: mk(Buffer.from('adulterado'), 10) }), /soma de verificação/);
+  assert.equal(downloadProgress.active, false, 'depois de um erro não fica «a descarregar» para sempre');
+  assert.equal((await j('/api/update/progress')).status, 200);
+});

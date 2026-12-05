@@ -10,7 +10,7 @@ import { compareTexts } from './diff.js';
 import { ask, askSources, suggestMeta, listModels, DEFAULT_URL } from './ai.js';
 import { NATURES } from './suggest.js';
 import { startRescan, rescanState, applyRescan } from './rescan.js';
-import { checkUpdate, downloadInstaller } from './update.js';
+import { checkUpdate, downloadInstaller, downloadProgress } from './update.js';
 import { status as semStatus, indexLibrary, search as semSearch, searchItems as semItems, passages as semPassages, similarTo as semSimilar, calibrate as semCalibrate } from './semantic.js';
 import { annotatePdf } from './annotpdf.js';
 import { buildSummary, summaryPdf, summaryDocx, templateDocx } from './summary.js';
@@ -401,6 +401,7 @@ export function mountExtra2(app, c) {
   }));
 
   /* ---------- novas versões (opcional) ---------- */
+  app.get('/api/update/progress', (req, res) => res.json({ ...downloadProgress }));
   app.get('/api/update/check', wrap(async (req, res) => {
     if (!flag('onlineUpdates')) throw httpErr(403, 'A verificação de novas versões está desativada. Pode ativá-la em Manutenção.');
     try { res.json(await checkUpdate(VERSION)); } catch (e) { throw httpErr(502, ptError(e, 'Não foi possível verificar novas versões.')); }

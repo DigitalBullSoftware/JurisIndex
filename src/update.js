@@ -46,6 +46,9 @@ export function installerUrlOk(u) {
  * Descarrega o instalador para `dest` e confere o SHA-256 publicado pelo GitHub.
  * Sem esse valor não se instala nada: nesse caso a pessoa descarrega manualmente na página da versão.
  */
+/** Andamento do descarregamento em curso (o ecrã consulta-o para mostrar «45 de 121 MB»). */
+export const downloadProgress = { active: false, done: 0, total: 0 };
+
 export async function downloadInstaller({ url, sha256, dest, fetchImpl = fetch, fsImpl }) {
   const { createWriteStream } = fsImpl ?? (await import('node:fs'));
   const { createHash } = await import('node:crypto');
@@ -59,8 +62,9 @@ export async function downloadInstaller({ url, sha256, dest, fetchImpl = fetch, 
   if (res.url && !installerUrlOk(res.url) && !HOST_OK(new URL(res.url).hostname)) throw new Error('O descarregamento foi redirecionado para um endereço que não é de confiança.');
   const hash = createHash('sha256');
   let size = 0;
-  const counter = async function* (src) { for await (const chunk of src) { size += chunk.length; if (size > MAX_INSTALLER) throw new Error('O ficheiro é maior do que o esperado.'); hash.update(chunk); yield chunk; } };
-  await pipeline(Readable.fromWeb(res.body), counter, createWriteStream(dest));
+  Object.assign(downloadProgress, { active: true, done: 0, total: Math.max(0, Number(res.headers?.get?.('content-length')) || 0) });
+  const counter = async function* (src) { for await (const chunk of src) { size += chunk.length; downloadProgress.done = size; if (size > MAX_INSTALLER) throw new Error('O ficheiro é maior do que o esperado.'); hash.update(chunk); yield chunk; } };
+  try { await pipeline(Readable.fromWeb(res.body), counter, createWriteStream(dest)); } finally { downloadProgress.active = false; }
   if (hash.digest('hex') !== sha256.toLowerCase()) throw new Error('O ficheiro descarregado não corresponde à soma de verificação. Foi rejeitado.');
   return { size };
 }

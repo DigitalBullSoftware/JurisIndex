@@ -1,6 +1,85 @@
 # JurisIndex 1.1.7
 
-> Texto para a publicação («release») no GitHub. Anexe o ficheiro `JurisIndex-Setup-1.1.7.exe`.
+**English** · [Português](#português)
+
+<!-- idioma:en -->
+
+> Text for the GitHub release. Attach the file `JurisIndex-Setup-1.1.7.exe`.
+
+**Your legal library on your computer.** Keep judgments, opinions, articles, contracts and e-mails in one place and find anything in seconds, even a sentence inside a 200-page PDF. It works only on your computer: your documents never leave it.
+
+If something goes wrong, tell me (see "Questions and bugs" below).
+
+## What's new in 1.1.7
+
+This version fixes defects I found while testing the application end to end, and speeds up merging large copies.
+
+- **Advanced search.** "Inside the text" repeated the same document once per page where the word appeared (and counted pages instead of documents). A malformed article filter caused an error. Sorting by **author** or **nature** put accented names last ("Ângelo" came after "bruno"); it now sorts ignoring case and accents.
+- **Deadlines and calendar.** Dates that do not exist (30 February, 31 April) are no longer accepted. A deadline linked to a document or collection that no longer exists no longer causes an error. Lines in the calendar file (.ics) now respect the 75-octet limit of the standard, so Outlook and Google Calendar do not misread titles with accents.
+- **Collections.** "Ações" and "ações" can no longer exist as two different collections. Adding a document that no longer exists to a collection no longer causes an error.
+- **Excerpts and templates.** When editing, an excerpt or a note can no longer be left blank. In the filings template, the "today" field uses the local date (between midnight and 1 a.m. in summer it used to show yesterday's).
+- **Date suggestion.** It no longer suggests impossible dates such as 31/02/2020 from the text.
+- **Faster.** Merging large copies is about ten times faster, as is writing and reading the text pages and permanently deleting documents from the bin.
+- **Batch import.** The pre-check no longer fails on invalid entries.
+
+> **Note:** if you have **1.1.3 or 1.1.4**, you cannot update with the "Download and install" button (that button is the one with the defect). Download the installer from this page, close the application and run it over the existing installation: your library is kept. If you have 1.1.5 or 1.1.6 you can update with the button.
+
+1.1.6 brought "Merge into my library", the card for taking the library to another computer, and the restore of backups larger than 100 MB. 1.1.5 fixed the automatic update (the installer never opened), made the window remember its size and position, and made the PDF reader toolbar more compact. 1.1.4 brought drag and drop anywhere, the left menu that hides (Ctrl + B), accessibility improvements and a smaller installer. 1.1.3 brought the application's own window (it no longer opens in the browser) and the three-step "Add document" screen.
+
+If you already have 1.1.x, just run the new installer over it: your library is kept.
+
+## How to install
+
+1. Download **`JurisIndex-Setup-1.1.7.exe`** (under "Assets", at the bottom of this page) and double-click it.
+2. If Windows shows **"Windows protected your PC"**, click **"More info"** and then **"Run anyway"**. This happens because the installer does not yet have a paid digital signature; it does not mean there is a problem.
+3. Read the licence, click "I accept" and follow the steps. It does not ask for an administrator password.
+4. At the end the application opens in its own window (it does not use the browser). Next time, open "JurisIndex" from the Start menu.
+
+Requirements: 64-bit Windows 10 or 11, about 700 MB free (plus the space for your documents). You do not need to install anything else: the installer includes everything.
+
+## How to uninstall
+
+Use Windows **"Apps and features"** (in "Settings"), the "Uninstall JurisIndex" shortcut in the Start menu, or the `unins000.exe` file in the application folder.
+
+- The application must be **closed**. If it is open, the uninstaller stops and tells you, without deleting anything.
+- Uninstalling removes **everything** that belongs to JurisIndex: the application files, the shortcuts, the daily deadline reminder, the OCR cache and **the library** (documents, records, notes and excerpts). It asks for confirmation before deleting.
+- Backups you saved in other folders are **not** deleted.
+- Make a backup under "Maintenance" before uninstalling if you want to keep the library.
+
+## What it does
+
+- Stores PDF, Word, e-mails (`.eml` and `.msg`, with attachments), web pages and photos of pages.
+- Searches the title, the notes and **inside the text** of each file, and shows the page where the text appears.
+- Reads scans with OCR (Portuguese, English, French and Spanish) and helps review weak readings.
+- Recognises statutes, case numbers and types of procedural documents; merges the documents of a case in date order.
+- Highlights and annotates passages (excerpts), with the correct page and citation.
+- Calculates deadlines (working days, holidays, judicial vacations) and warns you on the home screen.
+- Prepares a hearing and exports to PDF and Word; exports the bibliography (BibTeX and RIS).
+- Optional assistant (with the free Ollama program), off by default.
+
+## Limits you should know
+
+- **There is no lock and the library is not encrypted.** Anyone who gets into your Windows account, or takes the disk, can open it. Backups are not encrypted either. If you have sensitive documents, use a strong Windows password, lock the screen and turn on BitLocker.
+- The installer is **not signed**, so Windows shows the warning described above.
+- OCR can make mistakes: always check the original document. The assistant (if you turn it on) can also be wrong.
+- The application is an aid and **does not replace consulting the official sources**: check deadlines and whether statutes are in force.
+- It has been tested on a limited number of computers. If something fails, I want to know.
+
+## Licence
+
+**Free to use, but not commercial**, under the [PolyForm Noncommercial 1.0.0](LICENSE) licence. You may use, study and modify the program for personal use, study and research; educational institutions, charities and public bodies may use it freely. **It may not be used for commercial purposes** (for example, paid work at a company or a law firm) nor sold. The program is provided "as is", without warranties.
+
+## Questions and bugs
+
+Look first at the "Help and tutorial" page inside the application. To report a bug, open an "Issue" in this repository and say: the version (1.1.7), the Windows version, what you were doing and what happened. **Do not attach real documents or client data.**
+
+---
+
+<!-- idioma:pt -->
+
+# Português
+
+[English](#jurisindex-117) · **Português**
 
 **A sua biblioteca jurídica no computador.** Guarde acórdãos, pareceres, artigos, contratos e e-mails num só sítio e encontre qualquer coisa em segundos, mesmo uma frase dentro de um PDF com 200 páginas. Funciona só no seu computador: os documentos não saem de lá.
 

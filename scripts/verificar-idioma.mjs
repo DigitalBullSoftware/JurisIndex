@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ROOTS = ['public', 'src', 'installer', 'scripts', 'test', 'README.md', '.github'];
+const ROOTS = ['public', 'src', 'installer', 'scripts', 'test', 'README.md', 'NOTAS-DA-VERSAO.md', '.github'];
 const EXT = new Set(['.js', '.mjs', '.html', '.css', '.md', '.iss', '.ps1', '.vbs', '.yml']);
 const SKIP_DIRS = new Set(['fonts', 'node_modules']);
 
@@ -29,8 +29,14 @@ const SQL = /^\s*(select|update|delete|insert|create|alter|drop|pragma|with|vacu
 const STRING = /(['"`])((?:\\.|(?!\1).)*?)\1/g;
 function* humanText(file, src) {
   const lines = src.split(/\r?\n/); // CRLF (Windows) ou LF (Linux): o resultado tem de ser o mesmo
+  let emIngles = false; // nos .md, a parte entre <!-- idioma:en --> e <!-- idioma:pt --> é inglês de propósito
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
+    if (file.endsWith('.md')) {
+      if (/<!--\s*idioma:en\s*-->/.test(l)) { emIngles = true; continue; }
+      if (/<!--\s*idioma:pt\s*-->/.test(l)) { emIngles = false; continue; }
+      if (emIngles) continue;
+    }
     const parts = [];
     for (const m of l.matchAll(STRING)) {
       let t = m[2];

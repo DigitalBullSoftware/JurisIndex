@@ -406,6 +406,13 @@ export function mountExtra2(app, c) {
     try { res.json(await checkUpdate(VERSION)); } catch (e) { throw httpErr(502, ptError(e, 'Não foi possível verificar novas versões.')); }
   }));
 
+  /** O servidor corre com ELECTRON_RUN_AS_NODE e outras variáveis próprias: se o instalador as herdasse, a aplicação que ele reabre no fim arrancava como simples Node e fechava logo. */
+  const envForInstaller = () => {
+    const env = { ...process.env };
+    for (const k of Object.keys(env)) if (k === 'ELECTRON_RUN_AS_NODE' || k === 'PORT' || k === 'HOST' || k.startsWith('JURIS_')) delete env[k];
+    return env;
+  };
+
   /** Descarrega a versão nova (confere a soma de verificação), fecha a aplicação e abre o instalador. */
   app.post('/api/update/install', requireLocal, wrap(async (req, res) => {
     if (!flag('onlineUpdates')) throw httpErr(403, 'A verificação de novas versões está desativada.');
@@ -423,7 +430,7 @@ export function mountExtra2(app, c) {
     const cmd = `$f = '${q}'; Wait-Process -Id ${process.pid} -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3; $ok = $true; try { Start-Process -FilePath $f -ErrorAction Stop } catch { $ok = $false }; if ($ok) { Start-Sleep -Seconds 8; if (-not (Get-Process -Name 'JurisIndex-Setup*' -ErrorAction SilentlyContinue)) { $ok = $false } }; if (-not $ok) { ${aviso} }`;
     // «cmd /c start» dá ao PowerShell a sua própria consola: sem isto ele morria junto com este processo e o instalador nunca abria
     const enc = Buffer.from(cmd, 'utf16le').toString('base64');
-    spawnSync('cmd.exe', ['/d', '/c', 'start', '""', '/min', 'powershell.exe', '-NoProfile', '-EncodedCommand', enc], { stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true });
+    spawnSync('cmd.exe', ['/d', '/c', 'start', '""', '/min', 'powershell.exe', '-NoProfile', '-EncodedCommand', enc], { stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true, env: envForInstaller() });
     setTimeout(() => process.exit(0), 500);
   }));
 

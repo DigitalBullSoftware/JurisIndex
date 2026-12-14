@@ -27,6 +27,10 @@ export default async function uploadView() {
     <label class="drop" id="drop" for="pick"><strong>Arraste ficheiros ou pastas para aqui</strong><span class="btn primary" style="margin-top:10px">Escolher ficheiros no computador</span></label>
     <label class="check" style="margin-top:12px"><input type="checkbox" id="autoSave"> Guardar já, sem rever: os ficheiros são guardados com os dados que a aplicação detetou</label>
     <p class="hint" id="autoHint" hidden>Os documentos guardados assim ficam com a etiqueta «Por rever», para os poder rever depois. Os ficheiros repetidos e os que tiverem campos por corrigir ficam na lista para decidir. Pode alterar os dados de qualquer documento depois, na respetiva ficha.</p>
+    <div class="grid2" id="autoOpts" hidden style="margin-top:8px">
+      <div class="field"><label for="autoCat">Categoria para todos (opcional)</label><input id="autoCat" list="dl_autoCat" maxlength="120" placeholder="Só se o documento não tiver uma detetada" autocomplete="off"><datalist id="dl_autoCat"></datalist></div>
+      <div class="field"><label for="autoCol">Juntar todos a uma coleção (opcional)</label><select id="autoCol"><option value="">Nenhuma</option></select></div>
+    </div>
     <div id="loadSlot"></div>
     <input id="pick" type="file" multiple class="sr" accept=".pdf,.docx,.doc,.txt,.rtf,.odt,.html,.htm,.eml,.msg,.jpg,.jpeg,.png,.webp,.bmp">
     <section class="card" style="margin-top:18px" aria-labelledby="webH">
@@ -61,8 +65,14 @@ export default async function uploadView() {
   const AUTO = 'jurisindex.guardarSemRever';
   const autoBox = $('#autoSave');
   try { autoBox.checked = localStorage.getItem(AUTO) === '1'; } catch { /* sem armazenamento: começa desligada */ }
-  $('#autoHint').hidden = !autoBox.checked;
-  autoBox.onchange = () => { $('#autoHint').hidden = !autoBox.checked; try { localStorage.setItem(AUTO, autoBox.checked ? '1' : '0'); } catch { /* ignora */ } };
+  const mostrarAuto = () => { $('#autoHint').hidden = !autoBox.checked; $('#autoOpts').hidden = !autoBox.checked; };
+  mostrarAuto();
+  Promise.all([getFacets().catch(() => null), api('/collections').catch(() => [])]).then(([f, cols]) => {
+    if (!$('#autoCat')) return; // saiu da página entretanto
+    $('#dl_autoCat').innerHTML = (f?.categories || []).map((c) => `<option value="${esc(c.value)}">`).join('');
+    $('#autoCol').insertAdjacentHTML('beforeend', (cols || []).map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join(''));
+  });
+  autoBox.onchange = () => { mostrarAuto(); try { localStorage.setItem(AUTO, autoBox.checked ? '1' : '0'); } catch { /* ignora */ } };
   ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.add('over')));
   ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('over')));
   pick.onchange = () => { handleFiles([...pick.files]); pick.value = ''; };
@@ -453,9 +463,16 @@ export default async function uploadView() {
       try {
         const dados = c.form.read();
         // guardados sem rever: ficam com a etiqueta «Por rever» para se voltar a eles mais tarde
-        if (auto) dados.tags = [...new Set([...(dados.tags || []), 'Por rever'])];
+        if (auto) {
+          dados.tags = [...new Set([...(dados.tags || []), 'Por rever'])];
+          if (!dados.title) dados.title = c.u.fileName.replace(/\.[^.]+$/, ''); // sem título detetado, usa o nome do ficheiro
+          const cat = $('#autoCat')?.value.trim();
+          if (cat && !dados.category) dados.category = cat;
+        }
         const doc = await api('/documents', jsonOpts('POST', { uploadId: c.u.uploadId, ocr: !!$('[data-ocr]', el)?.checked, ...dados }));
         c.saved = true; ok++;
+        const col = auto ? Number($('#autoCol')?.value) : 0;
+        if (col) await api(`/collections/${col}/docs`, jsonOpts('POST', { ids: [doc.id] })).catch(() => toast('Não foi possível juntar à coleção.', true));
         $$('input,textarea,button[data-x],button[data-edit]', el).forEach((x) => (x.disabled = true));
         $$('.chipbox button', el).forEach((x) => x.remove());
         setStatus(el, 'saved', 'Guardado');

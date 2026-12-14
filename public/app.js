@@ -1,7 +1,7 @@
 /* JurisIndex — frontend (módulos ES, sem dependências nem build) */
-import { view, $, $$, esc, hooks, go, remember, api, getSettings, confirmDlg, jsonOpts, skeletonHtml } from './core.js';
+import { view, $, $$, esc, hooks, go, remember, api, getSettings, confirmDlg, jsonOpts, skeletonHtml, dialog } from './core.js';
 import { initA11y, openA11yDialog } from './a11y.js';
-import { initI18n } from './i18n.js';
+import { initI18n, setLang, devePerguntarLingua } from './i18n.js';
 import { initShortcuts, keysOn } from './shortcuts.js';
 import { initPalette } from './palette.js';
 import dashboard from './views/dashboard.js';
@@ -173,5 +173,10 @@ getSettings().then((s) => {
 }).catch(() => {});
 
 // as definições (por exemplo, as cores das etiquetas) carregam-se antes de desenhar a primeira página
+if (devePerguntarLingua()) {
+  // primeira utilização num sistema que não está em português: pergunta uma vez (o texto está nas duas línguas, porque ainda não se sabe qual)
+  const quer = await dialog({ title: 'Language / Língua', text: 'Your system is not set to Portuguese. JurisIndex is in European Portuguese and also has an English interface, although some screens are still only in Portuguese. You can change this later under Accessibility → Language. / O seu sistema não está em português. O JurisIndex está em português de Portugal e tem também uma interface em inglês. Pode mudar mais tarde em Acessibilidade → Língua.', ok: 'Use English', cancel: 'Continuar em português', danger: false });
+  setLang(quer === null ? 'pt' : 'en', quer !== null);
+}
 await initI18n(); // em inglês, traduz o menu e a barra do topo e passa a traduzir cada página que for desenhada
 getSettings().catch(() => {}).finally(() => route());

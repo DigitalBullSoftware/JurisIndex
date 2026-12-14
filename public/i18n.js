@@ -3,7 +3,9 @@
 const KEY = 'jurisindex.lang';
 
 export const getLang = () => { try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'pt'; } catch { return 'pt'; } };
-export const setLang = (l) => { try { localStorage.setItem(KEY, l === 'en' ? 'en' : 'pt'); } catch { /* sem armazenamento: não muda */ } location.reload(); };
+export const setLang = (l, recarregar = true) => { try { localStorage.setItem(KEY, l === 'en' ? 'en' : 'pt'); } catch { /* sem armazenamento: não muda */ } if (recarregar) location.reload(); };
+/** Na primeira utilização, se o sistema não estiver em português, pergunta-se uma vez qual a língua (a resposta fica guardada). */
+export const devePerguntarLingua = () => { try { return localStorage.getItem(KEY) === null && !/^pt/i.test(navigator.language || 'pt'); } catch { return false; } };
 export const locale = () => (getLang() === 'en' ? 'en-GB' : 'pt-PT');
 
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];

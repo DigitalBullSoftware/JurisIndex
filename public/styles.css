@@ -50,7 +50,7 @@ small, .muted { color: var(--ink-3); }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
 .page-head h1 { overflow-wrap: anywhere; min-width: 0; }
 .page-head p { margin: 6px 0 0; color: var(--ink-2); max-width: 70ch; }
-.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
 
 /* controlos */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: var(--tap); padding: 8px 18px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--card); color: var(--ink); font: 500 1rem var(--sans); cursor: pointer; white-space: nowrap; text-decoration: none; }

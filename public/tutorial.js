@@ -1,5 +1,6 @@
 /* Tutorial guiado: aparece na primeira utilização, pode ser saltado e repetido quando se quiser. */
 import { $, $$, api, jsonOpts, toast, sleep, getSettings } from './core.js';
+import { getLang } from './i18n.js';
 
 const SKIP_LABEL = 'Já sei como a app funciona';
 
@@ -71,6 +72,9 @@ const STEPS = [
       <p>Comece por adicionar o seu primeiro documento. Bom trabalho!</p>` },
 ];
 
+// com a interface em inglês, o título e o texto de cada passo vêm de tutorial-en.js
+const EN = getLang() === 'en' ? (await import('./tutorial-en.js')).default : null;
+
 let card = null;
 let spot = null; // «foco»: realça a zona e escurece ligeiramente o resto da página
 let raf = 0;
@@ -115,7 +119,7 @@ async function waitFor(selector, ms = 3000) {
 async function showStep(i) {
   const my = ++token;
   index = Math.max(0, Math.min(i, steps.length - 1));
-  const s = steps[index];
+  const s = { ...steps[index], ...(EN && steps === STEPS ? EN[index] : {}) };
   const last = index === steps.length - 1;
   $('#tutCount', card).textContent = `Passo ${index + 1} de ${steps.length}`;
   $('#tutBar', card).value = index + 1;

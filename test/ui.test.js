@@ -397,9 +397,9 @@ test('interface: «Ir para…» também faz ações (novo prazo, nova coleção)
   await page.goto(`${base}/#/ajuda`);
   const contacto = page.locator('#contacto');
   await contacto.waitFor();
-  assert.match(await contacto.innerText(), /dúvidas que tenha ou bugs que queira relatar, contacte \+351933928689 ou pedrosousaalvessimassantos@gmail\.com/);
+  assert.match(await contacto.innerText(), /dúvidas que tenha ou bugs que queira relatar, contacte \+351933928689 ou digitalbullsoftware@gmail\.com/);
   assert.equal(await contacto.locator('a[href="tel:+351933928689"]').count(), 1);
-  assert.equal(await contacto.locator('a[href="mailto:pedrosousaalvessimassantos@gmail.com"]').count(), 1);
+  assert.equal(await contacto.locator('a[href="mailto:digitalbullsoftware@gmail.com"]').count(), 1);
   assert.ok((await page.locator('h1').boundingBox()).y < (await contacto.boundingBox()).y && (await contacto.boundingBox()).y < (await page.locator('.faq').boundingBox()).y, 'o aviso está no topo, antes das perguntas');
   await page.click('#showChecklist');
   await page.waitForFunction(() => /volta a aparecer/.test(document.body.innerText));
@@ -1164,6 +1164,107 @@ test('interface: em inglês o menu, a barra do topo e o painel passam a inglês,
   await page.waitForSelector('table.docs');
   await page.waitForTimeout(500);
   assert.match(await page.locator('#view h1').first().innerText(), /^Library$/);
+  assert.deepEqual(erros, []);
+  await c.close();
+});
+
+test('interface: nenhuma classe do nosso CSS coincide com uma regra global do estilo do leitor de PDF (foi assim que o menu ficou branco)', { skip, timeout: 60000 }, async () => {
+  const pdfCss = fs.readFileSync(path.join(path.dirname(require.resolve('pdfjs-dist/package.json')), 'web', 'pdf_viewer.css'), 'utf8');
+  const nossas = new Set([...fs.readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8').matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1]));
+  const page = await ctx.newPage();
+  // classes com que começam os seletores do estilo do leitor (as outras só valem dentro de uma classe dele)
+  const globais = await page.evaluate((css) => {
+    const folha = new CSSStyleSheet(); folha.replaceSync(css);
+    const out = new Set();
+    const ver = (regras) => { for (const r of regras) { if (r.selectorText !== undefined) { for (const sel of r.selectorText.split(',')) { const m = /^\s*(?:[a-z]+)?\.([A-Za-z_][\w-]*)/.exec(sel); if (m) out.add(m[1]); } } else if (r.cssRules) ver(r.cssRules); } };
+    ver(folha.cssRules);
+    return [...out];
+  }, pdfCss);
+  await page.close();
+  const PERMITIDAS = new Set(['textLayer']); // desenhamos nós a camada de texto do leitor, de propósito
+  const choques = globais.filter((c) => nossas.has(c) && !PERMITIDAS.has(c));
+  assert.deepEqual(choques, [], 'classes nossas que o estilo do leitor de PDF também define: ' + choques.join(', '));
+});
+
+test('interface: «Guardar já, sem rever» junta todos à categoria e à coleção escolhidas', { skip, timeout: 90000 }, async () => {
+  const col = (await (await fetch(`${base}/api/collections`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Coleção do guardar já' }) })).json()).id;
+  const page = await ctx.newPage();
+  await page.goto(`${base}/#/upload`);
+  await page.waitForSelector('#autoSave');
+  assert.equal(await page.isVisible('#autoCat'), false, 'os campos só aparecem com a opção ligada');
+  await page.check('#autoSave');
+  await page.waitForSelector('#autoCol option[value="' + col + '"]', { state: 'attached' });
+  await page.fill('#autoCat', 'Arrendamento');
+  await page.selectOption('#autoCol', String(col));
+  await page.setInputFiles('#pick', { name: 'comum.txt', mimeType: 'text/plain', buffer: Buffer.from('Parecer sobre a denúncia do contrato de arrendamento comercial pelo senhorio. '.repeat(30), 'utf8') });
+  await page.waitForFunction(() => [...document.querySelectorAll('.up-card .status')].some((s) => s.textContent === 'Guardado'), null, { timeout: 30000 });
+  const c = (await (await fetch(`${base}/api/collections`)).json()).find((x) => x.id === col);
+  assert.equal(c.n, 1, 'o documento não ficou na coleção');
+  const r = await (await fetch(`${base}/api/search?${new URLSearchParams({ category: 'Arrendamento' })}`)).json();
+  assert.ok(r.results.some((d) => /arrendamento/i.test(d.category)), 'o documento não ficou na categoria');
+  await page.evaluate(() => localStorage.removeItem('jurisindex.guardarSemRever'));
+  await page.close();
+});
+
+test('interface: num sistema que não está em português pergunta a língua uma vez, e lembra-se da resposta', { skip, timeout: 60000 }, async () => {
+  const quer = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-GB' });
+  let page = await quer.newPage();
+  await page.goto(`${base}/#/`);
+  await page.waitForSelector('#dlg[open]');
+  assert.match(await page.locator('#dlg').innerText(), /Language/);
+  await page.click('#dlg .row button.primary'); // Use English
+  await page.waitForSelector('.hero');
+  await page.waitForTimeout(600);
+  assert.match(await page.locator('.hero h1').innerText(), /Your legal library/);
+  await quer.close();
+
+  const nao = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-GB' });
+  page = await nao.newPage();
+  await page.goto(`${base}/#/`);
+  await page.waitForSelector('#dlg[open]');
+  await page.click('#dlg .row button:not(.primary)'); // Continuar em português
+  await page.waitForSelector('.hero');
+  assert.match(await page.locator('.hero h1').innerText(), /A sua biblioteca jurídica/);
+  await page.reload();
+  await page.waitForSelector('.hero');
+  assert.equal(await page.locator('#dlg[open]').count(), 0, 'não devia voltar a perguntar');
+  await nao.close();
+
+  const pt = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'pt-PT' });
+  page = await pt.newPage();
+  await page.goto(`${base}/#/`);
+  await page.waitForSelector('.hero');
+  assert.equal(await page.locator('#dlg[open]').count(), 0, 'em português não pergunta');
+  await pt.close();
+});
+
+test('interface: em inglês o tutorial aparece em inglês e as descrições das páginas não ficam por traduzir', { skip, timeout: 120000 }, async () => {
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'pt-PT' });
+  await c.addInitScript(() => { try { localStorage.setItem('jurisindex.lang', 'en'); } catch { /* quadros isolados (a pré-visualização) não têm armazenamento */ } });
+  const page = await c.newPage();
+  const erros = [];
+  page.on('pageerror', (e) => erros.push(e.message + ' @ ' + page.url() + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' | ')));
+  await page.goto(`${base}/#/ajuda`);
+  await page.waitForSelector('#replayTutorial');
+  await page.click('#replayTutorial');
+  await page.waitForSelector('#tutorial');
+  const { WORDS } = await import('../public/i18n-en.js');
+  const passos = (await import('../public/tutorial-en.js')).default; // os textos em inglês vêm dos ficheiros de tradução
+  assert.match(await page.locator('#tutCount').textContent(), /^Step 1 of 14$/);
+  assert.equal(await page.locator('#tutTitle').innerText(), passos[0].title);
+  assert.equal(await page.locator('#tutSkip').innerText(), WORDS['Já sei como a app funciona']);
+  await page.click('#tutNext');
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('#tutTitle').innerText(), passos[1].title);
+  await page.click('#tutSkip');
+  // parágrafos descritivos das páginas (os dados do utilizador ficam em tabelas e listas, não em parágrafos soltos)
+  const por = [];
+  for (const rota of ['prazos', 'clausulas', 'comparar', 'decisoes', 'colecoes', 'manutencao', 'upload', 'excertos', 'lixeira', 'audiencia', 'organizar', 'artigos', 'duplicados', 'diagnostico', 'rever']) {
+    await page.goto(`${base}/#/${rota}`);
+    await page.waitForTimeout(700);
+    por.push(...(await page.evaluate((r) => [...document.querySelectorAll('#view p:not(.clause-body), #view label, #view summary')].flatMap((p) => [...p.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue.replace(/\s+/g, ' ').trim())).filter((t) => t.length >= 25 && !/[“«]/.test(t) && /[ãõç]|\b(não|para|que|uma|dos|das|pode|ainda)\b/i.test(t)).map((t) => r + ': ' + t), rota)));
+  }
+  assert.deepEqual(por, [], 'texto por traduzir:\n' + por.join('\n'));
   assert.deepEqual(erros, []);
   await c.close();
 });

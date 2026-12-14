@@ -381,3 +381,37 @@ Object.assign(WORDS, {
 PATTERNS.unshift(
   [/^Marcar «(.+)» para comparar$/, (m) => `Select “${m[1]}” to compare`],
 );
+
+const LABELS = { 'o painel inicial': 'the home page', 'a biblioteca': 'the library', 'as coleções': 'collections', 'os prazos': 'deadlines', 'o mapa de citações': 'the citation map', 'a comparação de decisões': 'decision comparison', 'as cláusulas': 'clauses', 'os excertos guardados': 'saved excerpts', 'a manutenção': 'maintenance', 'a ajuda e o tutorial': 'help and tutorial' };
+Object.assign(WORDS, {
+  'Respostas rápidas às perguntas mais comuns e o tutorial da aplicação.': 'Quick answers to the most common questions and the app tutorial.',
+  'Caso haja algum tipo de dúvidas que tenha ou bugs que queira relatar, contacte': 'If you have any questions or bugs you would like to report, contact',
+  'Um passeio de cerca de 3 minutos pelas funções principais, passo a passo. Pode repeti-lo as vezes que quiser.': 'A walk of about 3 minutes through the main features, step by step. You can repeat it as often as you like.',
+  'O painel inicial tem uma lista de «Primeiros passos» enquanto estes não estiverem todos feitos.': 'The home screen has a “Getting started” list until all the steps are done.',
+  'Mostrar a lista outra vez': 'Show the list again',
+  'Perguntas frequentes': 'Frequently asked questions', 'Atalhos de teclado': 'Keyboard shortcuts', 'Fechar': 'Close',
+  'Carregue em': 'Press', 'em qualquer página para ver esta lista. Os atalhos de uma tecla só funcionam quando não está a escrever e podem ser desligados em «Acessibilidade e leitura».': 'on any page to see this list. Single-key shortcuts only work when you are not typing and can be turned off under “Accessibility and reading”.',
+  'Funcionam quando não está a escrever num campo. Pode desligá-los em «Acessibilidade e leitura».': 'They work when you are not typing in a field. You can turn them off under “Accessibility and reading”.',
+  'j ou k': 'j or k', 'o ou Enter': 'o or Enter', 'Shift + clique': 'Shift + click', 'Ctrl + Alt + Mais ou Menos': 'Ctrl + Alt + Plus or Minus',
+  'Na biblioteca: descer e subir na lista de documentos': 'In the library: move down and up the list of documents',
+  'Na biblioteca: selecionar ou desselecionar o documento marcado': 'In the library: select or deselect the highlighted document',
+  'Na biblioteca: abrir o documento marcado': 'In the library: open the highlighted document',
+  'Na biblioteca: adicionar etiqueta ao documento marcado ou aos selecionados': 'In the library: add a tag to the highlighted document or to the selected ones',
+  'Na biblioteca: marcar como favorito': 'In the library: mark as favourite',
+  'Na biblioteca: selecionar um intervalo de documentos': 'In the library: select a range of documents',
+  'Nos excertos, prazos, cláusulas e resultados da pesquisa: descer e subir na lista': 'In excerpts, deadlines, clauses and search results: move down and up the list',
+  'Nessas listas: abrir o item marcado (documento ou resultado)': 'In those lists: open the highlighted item (document or result)',
+  'c, e, u, x': 'c, e, u, x',
+  'Nessas listas: copiar (excertos, cláusulas), editar, usar como modelo (cláusulas) e marcar como cumprido (prazos)': 'In those lists: copy (excerpts, clauses), edit, use as template (clauses) and mark as done (deadlines)',
+  'Abrir «Ir para…»: saltar para qualquer página, ação ou documento': 'Open “Go to…”: jump to any page, action or document',
+  'Ir para a caixa de pesquisa': 'Go to the search box', 'Adicionar um documento': 'Add a document', 'Mostrar esta folha de atalhos': 'Show this shortcut sheet',
+  'Ligar ou desligar a leitura focada (na ficha de um documento)': 'Turn focus reading on or off (on a document’s record)',
+  'Aumentar ou diminuir o texto': 'Make the text bigger or smaller',
+  'Guardar e passar ao seguinte (na revisão de documentos)': 'Save and move to the next one (when reviewing documents)',
+  'Fechar uma janela, o tutorial ou a leitura focada': 'Close a window, the tutorial or focus reading',
+});
+PATTERNS.unshift(
+  [/^g e depois (\w)$/, (m) => `g then ${m[1]}`],
+  [/^Ir para (o painel inicial|a biblioteca|as coleções|os prazos|o mapa de citações|a comparação de decisões|as cláusulas|os excertos guardados|a manutenção|a ajuda e o tutorial)$/, (m) => `Go to ${LABELS[m[1]]}`],
+  [/^A abrir (o painel inicial|a biblioteca|as coleções|os prazos|o mapa de citações|a comparação de decisões|as cláusulas|os excertos guardados|a manutenção|a ajuda e o tutorial)\.$/, (m) => `Opening ${LABELS[m[1]]}.`],
+);

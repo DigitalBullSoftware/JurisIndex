@@ -1268,3 +1268,23 @@ test('interface: em inglês o tutorial aparece em inglês e as descrições das 
   assert.deepEqual(erros, []);
   await c.close();
 });
+
+test('interface: em inglês a página de ajuda mostra as perguntas e os atalhos em inglês', { skip, timeout: 60000 }, async () => {
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'pt-PT' });
+  await c.addInitScript(() => { try { localStorage.setItem('jurisindex.lang', 'en'); } catch { /* quadros isolados não têm armazenamento */ } });
+  const page = await c.newPage();
+  const erros = [];
+  page.on('pageerror', (e) => erros.push(e.message));
+  await page.goto(`${base}/#/ajuda`);
+  await page.waitForSelector('.faq details');
+  const perguntas = (await import('../public/help-en.js')).default.map((p) => p[0]);
+  const vistas = await page.locator('.faq summary').allTextContents();
+  assert.deepEqual(vistas, perguntas);
+  await page.locator('.faq summary').first().click();
+  assert.match(await page.locator('.faq details[open] .faqbody').first().innerText(), /drag the files/);
+  const atalhos = await page.locator('.kv dd').allTextContents();
+  const porTraduzir = atalhos.filter((t) => /[ãõç]|\b(na|nos|nas|para|ou|uma?)\b/i.test(t));
+  assert.deepEqual(porTraduzir, [], 'atalhos por traduzir');
+  assert.deepEqual(erros, []);
+  await c.close();
+});

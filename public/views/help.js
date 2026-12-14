@@ -1,6 +1,7 @@
 import { view, $, esc, api, jsonOpts, toast, getSettings } from '../core.js';
 import { startTutorial } from '../tutorial.js';
 import { SHORTCUTS } from '../shortcuts.js';
+import { getLang } from '../i18n.js';
 
 const FAQ = [
   ['Como adiciono documentos?', `<p>Em <a href="#/upload">«Adicionar documento»</a>, arraste os ficheiros para a zona indicada ou carregue em «Escolher ficheiros no computador». Reveja os dados sugeridos e carregue em «Guardar documento».</p>
@@ -78,6 +79,10 @@ const FAQ = [
 ];
 
 
+// com a interface em inglês, as perguntas vêm de help-en.js (na mesma ordem); se a lista não corresponder, fica o português
+const FAQ_EN = getLang() === 'en' ? (await import('../help-en.js')).default : null;
+const faq = () => (FAQ_EN && FAQ_EN.length === FAQ.length ? FAQ_EN : FAQ);
+
 export default async function help() {
   view.innerHTML = `
     <div class="page-head"><div><h1>Ajuda e tutorial</h1><p>Respostas rápidas às perguntas mais comuns e o tutorial da aplicação.</p></div></div>
@@ -87,7 +92,7 @@ export default async function help() {
       <button class="btn primary lg" id="replayTutorial">Ver o tutorial</button>
       <p class="hint" style="margin-top:14px">O painel inicial tem uma lista de «Primeiros passos» enquanto estes não estiverem todos feitos. <button class="btn sm" id="showChecklist" type="button">Mostrar a lista outra vez</button></p></section>
     <section><h2 style="margin-bottom:12px">Perguntas frequentes</h2>
-      <div class="faq">${FAQ.map(([q, a]) => `<details class="card"><summary>${esc(q)}</summary><div class="faqbody">${a}</div></details>`).join('')}</div></section>
+      <div class="faq">${faq().map(([q, a]) => `<details class="card"><summary>${esc(q)}</summary><div class="faqbody">${a}</div></details>`).join('')}</div></section>
     <section style="margin-top:26px"><h2 style="margin-bottom:12px">Atalhos de teclado</h2>
       <p class="hint">Carregue em <kbd>?</kbd> em qualquer página para ver esta lista. Os atalhos de uma tecla só funcionam quando não está a escrever e podem ser desligados em «Acessibilidade e leitura».</p>
       <div class="card"><dl class="kv">${SHORTCUTS.map(([k, d]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl></div></section>`;

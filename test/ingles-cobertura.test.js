@@ -1,0 +1,38 @@
+// Garante que os avisos e as janelas de confirmação escritos no código têm tradução para a interface em inglês.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { WORDS, PATTERNS, INLINE } from '../public/i18n-en.js';
+
+const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
+const ficheiros = [...fs.readdirSync(raiz).filter((f) => f.endsWith('.js')).map((f) => path.join(raiz, f)), ...fs.readdirSync(path.join(raiz, 'views')).map((f) => path.join(raiz, 'views', f))];
+const IGNORAR = /i18n|tutorial-en|help-en|shortcuts/;
+
+const traduzido = (t) => {
+  if (WORDS[t] !== undefined) return true;
+  for (const [re, fn] of PATTERNS) { const m = re.exec(t); if (m) { try { if (fn(m, (x) => x)) return true; } catch { return true; } } }
+  let r = t;
+  for (const [re, to] of INLINE) r = r.replace(re, to);
+  return r !== t;
+};
+
+test('inglês: todos os avisos e janelas de confirmação do código têm tradução', () => {
+  const sem = [];
+  for (const f of ficheiros) {
+    if (IGNORAR.test(f)) continue;
+    const src = fs.readFileSync(f, 'utf8');
+    const textos = [];
+    for (const m of src.matchAll(/\b(?:toast|announce)\(\s*(['`])((?:\\.|(?!\1)[^\\])*)\1/g)) textos.push(m[2]);
+    for (const m of src.matchAll(/\b(?:confirmDlg|dialog)\(\s*\{?\s*(?:title:\s*)?(['`])((?:\\.|(?!\1)[^\\])*)\1(?:\s*,\s*(['`])((?:\\.|(?!\3)[^\\])*)\3)?/g)) textos.push(m[2], m[4]);
+    for (const bruto of textos) {
+      if (!bruto) continue;
+      const t = bruto.replace(/\\'/g, "'");
+      if (t.includes('${') || !/\p{L}/u.test(t) || /[«\s:]$/.test(t)) continue; // textos dinâmicos: o resto vem de uma variável
+      if (t === 'Language / Língua') continue; // está nas duas línguas de propósito
+      if (!traduzido(t)) sem.push(`${path.basename(f)}: ${t}`);
+    }
+  }
+  assert.deepEqual(sem, [], 'avisos sem tradução para inglês:\n' + sem.join('\n'));
+});

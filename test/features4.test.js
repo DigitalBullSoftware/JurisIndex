@@ -30,7 +30,7 @@ const pdfBuffer = () => new Promise((resolve) => {
 });
 
 test('atualização: só aceita instaladores HTTPS do GitHub', () => {
-  assert.ok(installerUrlOk('https://github.com/putridpunk/JurisIndex/releases/download/v1.2.0/JurisIndex-Setup-1.2.0.exe'));
+  assert.ok(installerUrlOk('https://github.com/DigitalBullSoftware/JurisIndex/releases/download/v1.2.0/JurisIndex-Setup-1.2.0.exe'));
   assert.ok(installerUrlOk('https://objects.githubusercontent.com/x/JurisIndex-Setup-1.2.0.exe'));
   for (const u of ['http://github.com/a.exe', 'https://evil.example/JurisIndex-Setup.exe', 'https://github.com.evil.example/a.exe', 'https://github.com/a.zip', 'não é url']) assert.ok(!installerUrlOk(u), u);
 });

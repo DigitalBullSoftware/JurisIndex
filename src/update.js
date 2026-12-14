@@ -1,5 +1,5 @@
 /** Verificação opcional de novas versões (só se o utilizador a ativar). Só instala depois de a pessoa confirmar. */
-export const REPO = 'putridpunk/JurisIndex';
+export const REPO = 'DigitalBullSoftware/JurisIndex';
 
 const nums = (v) => String(v).replace(/^v/i, '').split('-')[0].split('.').map((x) => parseInt(x, 10) || 0);
 /** Devolve >0 se a for mais recente do que b. */

@@ -14,15 +14,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/putridpunk/JurisIndex.git"
+    "url": "git+https://github.com/DigitalBullSoftware/JurisIndex.git"
   },
   "author": "",
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "bugs": {
-    "url": "https://github.com/putridpunk/JurisIndex/issues"
+    "url": "https://github.com/DigitalBullSoftware/JurisIndex/issues"
   },
-  "homepage": "https://github.com/putridpunk/JurisIndex#readme",
+  "homepage": "https://github.com/DigitalBullSoftware/JurisIndex#readme",
   "dependencies": {
     "@kenjiuno/msgreader": "^1.29.0",
     "@napi-rs/canvas": "^1.2.1",

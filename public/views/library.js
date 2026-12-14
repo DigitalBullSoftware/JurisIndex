@@ -30,7 +30,7 @@ export default async function library({ params, live }) {
   const th = (key, label) => {
     const next = sort === key && order === 'asc' ? 'desc' : 'asc';
     const arrow = sort === key ? (order === 'asc' ? ' (A→Z)' : ' (Z→A)') : '';
-    return `<th class="${sort === key ? 'sorted' : ''}" ${sort === key ? `aria-sort="${order === 'asc' ? 'ascending' : 'descending'}"` : ''}><a href="#/library?${qs({ ...params, sort: key, order: next, page: '', cursor: '', cdir: '' })}" title="Ordenar por ${label.toLowerCase()}">${label}${arrow}</a></th>`;
+    return `<th data-k="${key}" class="${sort === key ? 'sorted' : ''}" ${sort === key ? `aria-sort="${order === 'asc' ? 'ascending' : 'descending'}"` : ''}><a href="#/library?${qs({ ...params, sort: key, order: next, page: '', cursor: '', cdir: '' })}" title="Ordenar por ${label.toLowerCase()}">${label}${arrow}</a></th>`;
   };
   const sel = (id, label, list, key, all = 'Todos') => `<div class="field"><label for="${id}">${label}</label><select id="${id}" data-key="${key}">${options(list, params[key], all)}</select></div>`;
   const sortOpts = [['title:asc', 'Título (A→Z)'], ['title:desc', 'Título (Z→A)'], ['author:asc', 'Autor (A→Z)'], ['date:desc', 'Data (mais recente)'], ['date:asc', 'Data (mais antiga)'], ['added:desc', 'Adicionados recentemente'], ...(params.q ? [['relevance:asc', 'Relevância']] : [])];
@@ -45,7 +45,7 @@ export default async function library({ params, live }) {
 
   view.innerHTML = `
     <div class="page-head"><div><h1>${esc(title)}</h1><p>${col?.description ? esc(col.description) + ' · ' : ''}${plural(r.total, 'documento', 'documentos')}${hasFilters(params) ? ' com os filtros aplicados' : ' na biblioteca'}.</p></div>
-      <div class="actions">${params.processo ? `<a class="btn" href="#/processo?${qs({ n: params.processo })}">Ver por ordem de data</a>` : ''}<a class="btn accent" href="#/upload">Adicionar documento</a></div></div>
+      <div class="actions">${params.processo ? `<a class="btn" href="#/processo?${qs({ n: params.processo })}">Ver por ordem de data</a>` : ''}</div></div>
     <div class="lib">
       <aside class="filters" aria-label="Filtros"><h2>Filtrar por</h2>
         ${sel('f1', 'Natureza do documento', f.natures, 'natureIs')}${sel('f2', 'Categoria', f.categories, 'category')}
@@ -73,14 +73,14 @@ export default async function library({ params, live }) {
         <div id="bulk"></div>
         ${r.results.length ? `<div class="tablewrap"><table class="docs"><thead><tr>
           <th class="cb"><label class="sr" for="selAll">Selecionar todos desta página</label><input type="checkbox" id="selAll"></th>
-          ${th('title', 'Título')}${showCol('author') ? th('author', 'Autor') : ''}${showCol('nature') ? th('nature', 'Natureza') : ''}${showCol('date') ? th('date', 'Data') : ''}${showCol('tribunal') ? '<th>Tribunal</th>' : ''}${showCol('relator') ? '<th>Relator(a)</th>' : ''}${showCol('keywords') ? '<th>Palavras-chave</th>' : ''}${showCol('tags') ? '<th>Etiquetas</th>' : ''}</tr></thead><tbody>
+          ${th('title', 'Título')}${showCol('author') ? th('author', 'Autor') : ''}${showCol('nature') ? th('nature', 'Natureza') : ''}${showCol('date') ? th('date', 'Data') : ''}${showCol('tribunal') ? '<th data-k="tribunal">Tribunal</th>' : ''}${showCol('relator') ? '<th data-k="relator">Relator(a)</th>' : ''}${showCol('keywords') ? '<th data-k="keywords">Palavras-chave</th>' : ''}${showCol('tags') ? '<th data-k="tags">Etiquetas</th>' : ''}</tr></thead><tbody>
           ${r.results.map((d) => `<tr data-id="${d.id}" data-vt="d${d.id}">
             <td class="cb"><label class="sr" for="c${d.id}">Selecionar ${esc(d.title)}</label><input type="checkbox" id="c${d.id}" data-sel="${d.id}"></td>
             <td><a class="doc-title" href="#/doc/${d.id}${params.q ? '?' + qs({ q: params.q, page: d.snippetPage }) : ''}">${extBadge(d.ext)}${esc(d.title)}</a>${favMark(d)}${ocrMark(d)}
               ${d.snippet ? `<div class="muted" style="margin-top:4px">${d.snippetPage ? `<b>pág. ${d.snippetPage}</b> · ` : ''}${d.snippet}</div>` : ''}</td>
             ${showCol('author') ? `<td data-f="author">${cellHtml('author', d)}</td>` : ''}
             ${showCol('nature') ? `<td data-f="nature">${cellHtml('nature', d)}</td>` : ''}
-            ${showCol('date') ? `<td data-f="date" style="white-space:nowrap">${cellHtml('date', d)}</td>` : ''}
+            ${showCol('date') ? `<td data-f="date">${cellHtml('date', d)}</td>` : ''}
             ${showCol('tribunal') ? `<td>${esc(d.tribunal || '')}</td>` : ''}${showCol('relator') ? `<td>${esc(d.relator || '')}</td>` : ''}
             ${showCol('keywords') ? `<td><div class="chips">${kwChips(d.keywords.slice(0, 4))}</div></td>` : ''}${showCol('tags') ? `<td><div class="chips">${(d.tags || []).slice(0, 4).map((t) => tagChip(t)).join('')}</div></td>` : ''}</tr>`).join('')}
         </tbody></table></div>${pager(r, { path: '/library', params: { ...params, sort, order, pageSize } })}`

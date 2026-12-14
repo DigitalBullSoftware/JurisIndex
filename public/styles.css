@@ -890,3 +890,52 @@ html[data-side='hidden'] .sidebar { display: none; }
 
 .passos { margin: 8px 0 12px; padding-left: 1.5em; line-height: 1.5; }
 .passos li { margin: 6px 0; }
+
+/* ícones do menu da esquerda */
+.sidebar nav a .ico { flex: none; width: 20px; height: 20px; margin-right: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.sidebar nav a.active .ico { opacity: 1; }
+
+/* avisos do painel que se podem fechar */
+.notice[data-fechavel] { position: relative; padding-right: 46px; }
+.notice-x { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font: 400 1.5rem/1 var(--sans); cursor: pointer; opacity: .75; }
+.notice-x:hover, .notice-x:focus-visible { opacity: 1; background: rgba(127, 127, 127, .22); }
+
+/* a tabela da biblioteca cabe sempre na largura: nada de deslocamento lateral */
+.tablewrap { overflow-x: visible; }
+table.docs { min-width: 0; table-layout: fixed; }
+table.docs th[data-k='author'], table.docs th[data-k='tribunal'], table.docs th[data-k='relator'] { width: 12%; }
+/* o título fica sem largura fixa e fica com o que sobrar */
+table.docs th[data-k='nature'], table.docs th[data-k='keywords'], table.docs th[data-k='tags'] { width: 14%; }
+table.docs th[data-k='date'] { width: 11%; }
+table.docs .chip, table.docs .chips { overflow-wrap: break-word; min-width: 0; }
+table.docs td .chip { padding: 2px 6px; }
+table.docs th { white-space: normal; }
+table.docs td { overflow-wrap: break-word; }
+table.docs td .chip { white-space: normal; max-width: 100%; }
+table.docs th, table.docs td { padding-left: 10px; padding-right: 10px; }
+table.docs td[data-f='date'] { white-space: normal; }
+table.docs th.cb, table.docs td.cb { width: 44px; }
+
+/* botão para esconder o menu, dentro do próprio menu */
+.sidebar { position: sticky; }
+.side-close { position: absolute; top: 24px; right: 10px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; background: transparent; color: #d3d9e6; cursor: pointer; }
+.side-close:hover, .side-close:focus-visible { background: rgba(255,255,255,.14); color: #fff; }
+html[data-theme='contrast'] .side-close { border-color: #fff; }
+.topbrand { display: none; flex: none; line-height: 0; border-radius: 6px; }
+html[data-theme='dark'] .topbrand rect { fill: #e8d9b5; } html[data-theme='dark'] .topbrand path { stroke: #22324d; }
+
+/* com o menu escondido, a página usa a largura toda e os blocos reorganizam-se */
+html[data-side='hidden'] .topbrand { display: inline-block; }
+html[data-side='hidden']:not([data-width='narrow']) #view { max-width: none; }
+@media (min-width: 1300px) {
+  html[data-side='hidden'] .dash { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html[data-side='hidden'] .dash .wide { grid-column: 1 / -1; }
+  html[data-side='hidden'] .docgrid { grid-template-columns: minmax(0, 1.6fr) minmax(360px, .8fr); }
+}
+@media (max-width: 1050px) { .side-close { display: none; } }
+
+/* o item aberto do menu mantém as cores legíveis quando o rato passa por cima (no tema de alto contraste ficava preto sobre cinzento-escuro) */
+html[data-theme='contrast'] .sidebar nav a.active:hover, html[data-theme='contrast'] .sidebar nav a.active:focus-visible { background: #ffee00; color: #000; }
+html[data-theme='contrast'] .sidebar nav a:hover:not(.active) { background: #333; color: #fff; }
+html[data-theme='contrast'] .sidebar nav a[data-nav='/ajuda']:hover:not(.active) { background: #333; color: #fff; }
+html[data-theme='contrast'] .sidebar nav a.active .ico { stroke: #000; }

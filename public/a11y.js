@@ -221,6 +221,7 @@ function bind(d) {
 
 export function initA11y() {
   document.getElementById('sideToggle')?.addEventListener('click', toggleSide);
+  document.getElementById('sideClose')?.addEventListener('click', toggleSide);
   document.addEventListener('keydown', (e) => { if (e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSide(); } });
   const hadLocal = !!localStorage.getItem(KEY);
   applyPrefs(loadPrefs(), { persist: false });

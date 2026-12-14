@@ -25,6 +25,8 @@ export default async function uploadView() {
     <div class="page-head"><div><h1>Adicionar documento</h1><p>Formatos aceites: PDF, Word (DOCX, DOC), TXT, RTF, ODT, páginas web guardadas (HTML), e-mails (EML e MSG, com os anexos) e imagens digitalizadas (JPG, PNG, WEBP, BMP). Pode escolher vários ficheiros de uma só vez.</p></div></div>
     <details class="step" id="step1" open><summary><span class="stepn">1</span><span class="stept">Escolha os ficheiros</span><span class="stepinfo" id="info1"></span></summary><div class="stepbody">
     <label class="drop" id="drop" for="pick"><strong>Arraste ficheiros ou pastas para aqui</strong><span class="btn primary" style="margin-top:10px">Escolher ficheiros no computador</span></label>
+    <label class="check" style="margin-top:12px"><input type="checkbox" id="autoSave"> Guardar já, sem rever: os ficheiros são guardados com os dados que a aplicação detetou</label>
+    <p class="hint" id="autoHint" hidden>Os ficheiros repetidos e os que tiverem campos por corrigir ficam na lista para decidir. Pode alterar os dados de qualquer documento depois, na respetiva ficha.</p>
     <div id="loadSlot"></div>
     <input id="pick" type="file" multiple class="sr" accept=".pdf,.docx,.doc,.txt,.rtf,.odt,.html,.htm,.eml,.msg,.jpg,.jpeg,.png,.webp,.bmp">
     <section class="card" style="margin-top:18px" aria-labelledby="webH">
@@ -56,6 +58,11 @@ export default async function uploadView() {
     <details class="step" id="step2"><summary><span class="stepn">2</span><span class="stept">Reveja os dados sugeridos</span><span class="stepinfo" id="info2">Disponível depois de escolher os ficheiros</span></summary><div class="stepbody" id="review"><p class="muted" id="reviewNone">Depois de escolher os ficheiros, os avisos (ficheiros repetidos, textos quase iguais, leituras fracas) aparecem aqui.</p></div></details>
     <details class="step" id="step3"><summary><span class="stepn">3</span><span class="stept">Guarde na biblioteca</span><span class="stepinfo" id="info3">Disponível depois de escolher os ficheiros</span></summary><div class="stepbody"><div id="queue"></div></div></details>`;
   const drop = $('#drop'), pick = $('#pick');
+  const AUTO = 'jurisindex.guardarSemRever';
+  const autoBox = $('#autoSave');
+  try { autoBox.checked = localStorage.getItem(AUTO) === '1'; } catch { /* sem armazenamento: começa desligada */ }
+  $('#autoHint').hidden = !autoBox.checked;
+  autoBox.onchange = () => { $('#autoHint').hidden = !autoBox.checked; try { localStorage.setItem(AUTO, autoBox.checked ? '1' : '0'); } catch { /* ignora */ } };
   ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.add('over')));
   ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('over')));
   pick.onchange = () => { handleFiles([...pick.files]); pick.value = ''; };
@@ -311,6 +318,7 @@ export default async function uploadView() {
     panel.set({ fraction: done / files.length, done, count: files.length, status: stopped && done < files.length ? 'Cancelado: os restantes não foram lidos.' : 'Concluído.', working: false });
     panel.stop();
     setTimeout(() => panel.remove(), shown || failed ? 900 : 2500);
+    if (autoBox.checked && !stopped) await saveCards([...cards.entries()].filter(([, c]) => !c.saved && !c.u.duplicate), true);
   }
   const setStatus = (el, kind, text) => { const s = $('.status', el); s.className = 'status ' + kind; s.textContent = text; };
   /** Passos 2 e 3: resumo dos avisos e da lista; abre e fecha os passos conforme haja ficheiros. */
@@ -427,30 +435,38 @@ export default async function uploadView() {
     const more = $('#more', bar);
     if (more) more.onclick = () => uploadView();
     const btn = $('#saveAll', bar);
-    if (btn) btn.onclick = async () => {
-      btn.disabled = true;
-      let ok = 0;
-      for (const [el, c] of pending) {
-        const form = $('form', el);
-        if (!form.reportValidity()) { setStatus(el, 'error', 'Corrija os campos'); btn.disabled = false; el.scrollIntoView({ block: 'center' }); const dlg = c.edit(); setTimeout(() => $('form', dlg).reportValidity(), 60); return; }
-        setStatus(el, 'saving', 'A guardar…');
-        try {
-          const doc = await api('/documents', jsonOpts('POST', { uploadId: c.u.uploadId, ocr: !!$('[data-ocr]', el)?.checked, ...c.form.read() }));
-          c.saved = true; ok++;
-          $$('input,textarea,button[data-x],button[data-edit]', el).forEach((x) => (x.disabled = true));
-          $$('.chipbox button', el).forEach((x) => x.remove());
-          setStatus(el, 'saved', 'Guardado');
-          $('.msg', el).innerHTML = `<div class="notice ok">Documento guardado. <a href="#/doc/${doc.id}">Abrir a ficha</a></div>`;
-        } catch (err) {
-          setStatus(el, 'error', 'Não guardado');
-          $('.msg', el).innerHTML = `<div class="notice err">${esc(err.message)}</div>`;
-        }
+    if (btn) btn.onclick = () => saveCards(pending, false, btn);
+  }
+  /** Guarda os cartões indicados. Em modo automático (sem rever) os que têm campos por corrigir ficam na lista, sem abrir janelas. */
+  async function saveCards(pending, auto, btn) {
+    if (btn) btn.disabled = true;
+    let ok = 0, left = 0;
+    for (const [el, c] of pending) {
+      const form = $('form', el);
+      if (!form.reportValidity()) {
+        setStatus(el, 'error', 'Corrija os campos'); left++;
+        if (auto) continue;
+        if (btn) btn.disabled = false;
+        el.scrollIntoView({ block: 'center' }); const dlg = c.edit(); setTimeout(() => $('form', dlg).reportValidity(), 60); return;
       }
-      invalidate();
-      refreshSteps();
-      if (ok) toast(`${plural(ok, 'documento guardado', 'documentos guardados')} com sucesso.`);
-      updateSaveBar();
-    };
+      setStatus(el, 'saving', 'A guardar…');
+      try {
+        const doc = await api('/documents', jsonOpts('POST', { uploadId: c.u.uploadId, ocr: !!$('[data-ocr]', el)?.checked, ...c.form.read() }));
+        c.saved = true; ok++;
+        $$('input,textarea,button[data-x],button[data-edit]', el).forEach((x) => (x.disabled = true));
+        $$('.chipbox button', el).forEach((x) => x.remove());
+        setStatus(el, 'saved', 'Guardado');
+        $('.msg', el).innerHTML = `<div class="notice ok">Documento guardado. <a href="#/doc/${doc.id}">Abrir a ficha</a></div>`;
+      } catch (err) {
+        left++;
+        setStatus(el, 'error', 'Não guardado');
+        $('.msg', el).innerHTML = `<div class="notice err">${esc(err.message)}</div>`;
+      }
+    }
+    invalidate();
+    refreshSteps();
+    if (ok) toast(`${plural(ok, 'documento guardado', 'documentos guardados')} com sucesso${auto && left ? `; ${plural(left, 'ficou na lista para rever', 'ficaram na lista para rever')}` : ''}.`);
+    updateSaveBar();
   }
 
   /* ----- ficheiros e pastas largados em qualquer ponto da aplicação ----- */

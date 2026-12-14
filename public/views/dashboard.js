@@ -4,6 +4,23 @@ import { updateInfo, installUpdate } from '../updatecheck.js';
 
 const DAY = 864e5;
 
+// avisos do painel: o «×» esconde-os até se fechar a aplicação (voltam depois, porque um prazo ou um problema não deve ficar escondido para sempre)
+const FECHADOS = 'jurisindex.avisosFechados';
+const chave = (el) => el.textContent.replace(/\s+/g, ' ').trim().slice(0, 60);
+const lerFechados = () => { try { return JSON.parse(sessionStorage.getItem(FECHADOS) || '[]'); } catch { return []; } };
+export function avisosFechaveis(raiz) {
+  const fechados = lerFechados();
+  raiz.querySelectorAll('.notice:not([data-fechavel])').forEach((el) => {
+    el.dataset.fechavel = '1';
+    if (fechados.includes(chave(el))) { el.remove(); return; }
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'notice-x'; b.textContent = '×';
+    b.setAttribute('aria-label', 'Fechar este aviso'); b.title = 'Fechar este aviso';
+    b.onclick = () => { try { sessionStorage.setItem(FECHADOS, JSON.stringify([...lerFechados(), chave(el)].slice(-50))); } catch { /* sem armazenamento: o aviso só fecha agora */ } el.remove(); };
+    el.append(b);
+  });
+}
+
 export default async function dashboard({ live }) {
   loading();
   const [s, f, hist, due, set] = await Promise.all([api('/stats'), getFacets(true), api('/history'), api('/deadlines/due').catch(() => []), getSettings().catch(() => ({}))]);
@@ -66,6 +83,7 @@ export default async function dashboard({ live }) {
       <section class="wide"><div class="section-title"><h2>Por natureza do documento</h2></div>
         <div class="linkgrid">${s.byNature.map((n) => `<a href="#/library${n.nature === 'Sem classificação' ? '' : '?' + qs({ natureIs: n.nature })}"><span>${esc(n.nature)}</span><b>${n.n}</b></a>`).join('')}</div></section>
     </div>` : ''}`;
+  avisosFechaveis(view);
   const hide = $('#ckHide');
   if (hide) hide.onclick = async () => { try { await api('/settings', jsonOpts('PUT', { checklistHidden: true })); await getSettings(true); toast('Lista escondida. Pode voltar a mostrá-la em «Ajuda e tutorial».'); refresh(); } catch (e) { toast(e.message, true); } };
   const snooze = $('#unreadSnooze');
@@ -75,6 +93,7 @@ export default async function dashboard({ live }) {
     const slot = $('#updSlot');
     if (!live() || !slot || !u?.newer) return;
     slot.innerHTML = `<div class="notice info"><b>Está disponível a versão ${esc(u.latest)} do JurisIndex</b> (tem a ${esc(u.current)}). ${u.pageUrl ? `<a href="${esc(u.pageUrl)}" target="_blank" rel="noopener">Ver novidades</a> ` : ''}${set.installed && u.installerSha256 ? '<button class="btn sm primary" type="button" id="updNow">Descarregar e instalar</button>' : ''}</div>`;
+    avisosFechaveis(slot);
     const b = $('#updNow');
     if (b) b.onclick = () => installUpdate(u, b);
   });

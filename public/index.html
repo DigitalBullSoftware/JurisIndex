@@ -31,21 +31,22 @@
       <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="5" fill="#e8d9b5"/><path d="M16 6v18M9 9h14M9 9l-3 8h6zM23 9l-3 8h6zM11 24h10" stroke="#22324d" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>Juris<b>Index</b></span>
     </a>
+    <button class="side-close" id="sideClose" type="button" aria-controls="sidebar" title="Esconder o menu (Ctrl + B)" aria-label="Esconder o menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <nav aria-label="Navegação principal">
-      <a href="#/library" data-nav="/library">Biblioteca</a>
-      <a href="#/library?favorite=1" data-nav="/favorites">Favoritos</a>
-      <a href="#/colecoes" data-nav="/colecoes">Coleções</a>
-      <a href="#/prazos" data-nav="/prazos">Prazos</a>
-      <a href="#/search" data-nav="/search">Pesquisa avançada</a>
-      <a href="#/excertos" data-nav="/excertos">Excertos guardados</a>
-      <a href="#/clausulas" data-nav="/clausulas">Cláusulas</a>
-      <a href="#/mapa" data-nav="/mapa">Mapa de citações</a>
-      <a href="#/decisoes" data-nav="/decisoes">Comparar decisões</a>
-      <a href="#/artigos" data-nav="/artigos">Artigos citados</a>
-      <a href="#/upload" data-nav="/upload">Adicionar documento</a>
-      <a href="#/organizar" data-nav="/organizar">Palavras-chave e categorias</a>
-      <a href="#/lixeira" data-nav="/lixeira">Lixeira</a>
-      <a href="#/manutencao" data-nav="/manutencao">Manutenção</a>
+      <a href="#/library" data-nav="/library"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Biblioteca</a>
+      <a href="#/library?favorite=1" data-nav="/favorites"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Favoritos</a>
+      <a href="#/colecoes" data-nav="/colecoes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Coleções</a>
+      <a href="#/prazos" data-nav="/prazos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Prazos</a>
+      <a href="#/search" data-nav="/search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Pesquisa avançada</a>
+      <a href="#/excertos" data-nav="/excertos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Excertos guardados</a>
+      <a href="#/clausulas" data-nav="/clausulas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Cláusulas</a>
+      <a href="#/mapa" data-nav="/mapa"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></svg>Mapa de citações</a>
+      <a href="#/decisoes" data-nav="/decisoes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/></svg>Comparar decisões</a>
+      <a href="#/artigos" data-nav="/artigos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Artigos citados</a>
+      <a href="#/upload" data-nav="/upload"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9 15h6"/></svg>Adicionar documento</a>
+      <a href="#/organizar" data-nav="/organizar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><path d="M7.5 7.5h.01"/></svg>Palavras-chave e categorias</a>
+      <a href="#/lixeira" data-nav="/lixeira"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg>Lixeira</a>
+      <a href="#/manutencao" data-nav="/manutencao"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Manutenção</a>
       <a href="#/ajuda" data-nav="/ajuda">Ajuda e tutorial</a>
     </nav>
     <div class="side-foot">
@@ -57,6 +58,7 @@
   <div class="main">
     <header class="topbar">
       <button class="btn iconbtn" id="sideToggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-keyshortcuts="Control+B" title="Esconder o menu (Ctrl + B)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4v16" stroke="currentColor" stroke-width="2"/></svg><span class="sr" id="sideToggleTxt">Esconder o menu</span></button>
+      <a class="topbrand" href="#/" title="Ir para o painel inicial" aria-label="JurisIndex: ir para o painel inicial"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="5" fill="#22324d"/><path d="M16 6v18M9 9h14M9 9l-3 8h6zM23 9l-3 8h6zM11 24h10" stroke="#e8d9b5" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <form id="topSearch" role="search" autocomplete="off">
         <label for="topQ" class="sr">Pesquisar na biblioteca</label>
         <input id="topQ" type="search" placeholder="Pesquisar por título, autor, palavra-chave ou conteúdo">

@@ -4,8 +4,8 @@
 
 <!-- idioma:en -->
 
-[![CI](https://img.shields.io/github/actions/workflow/status/putridpunk/JurisIndex/ci.yml?branch=main&label=CI&logo=github)](https://github.com/putridpunk/JurisIndex/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/putridpunk/JurisIndex?label=release&color=orange)](https://github.com/putridpunk/JurisIndex/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/DigitalBullSoftware/JurisIndex/ci.yml?branch=main&label=CI&logo=github)](https://github.com/DigitalBullSoftware/JurisIndex/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/DigitalBullSoftware/JurisIndex?label=release&color=orange)](https://github.com/DigitalBullSoftware/JurisIndex/releases/latest)
 [![licence](https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
 [![platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4?logo=windows&logoColor=white)](#how-to-install-windows)
 [![node](https://img.shields.io/badge/node.js-24-339933?logo=nodedotjs&logoColor=white)](package.json)

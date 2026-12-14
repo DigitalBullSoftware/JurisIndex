@@ -26,7 +26,7 @@ export default async function uploadView() {
     <details class="step" id="step1" open><summary><span class="stepn">1</span><span class="stept">Escolha os ficheiros</span><span class="stepinfo" id="info1"></span></summary><div class="stepbody">
     <label class="drop" id="drop" for="pick"><strong>Arraste ficheiros ou pastas para aqui</strong><span class="btn primary" style="margin-top:10px">Escolher ficheiros no computador</span></label>
     <label class="check" style="margin-top:12px"><input type="checkbox" id="autoSave"> Guardar já, sem rever: os ficheiros são guardados com os dados que a aplicação detetou</label>
-    <p class="hint" id="autoHint" hidden>Os ficheiros repetidos e os que tiverem campos por corrigir ficam na lista para decidir. Pode alterar os dados de qualquer documento depois, na respetiva ficha.</p>
+    <p class="hint" id="autoHint" hidden>Os documentos guardados assim ficam com a etiqueta «Por rever», para os poder rever depois. Os ficheiros repetidos e os que tiverem campos por corrigir ficam na lista para decidir. Pode alterar os dados de qualquer documento depois, na respetiva ficha.</p>
     <div id="loadSlot"></div>
     <input id="pick" type="file" multiple class="sr" accept=".pdf,.docx,.doc,.txt,.rtf,.odt,.html,.htm,.eml,.msg,.jpg,.jpeg,.png,.webp,.bmp">
     <section class="card" style="margin-top:18px" aria-labelledby="webH">
@@ -451,7 +451,10 @@ export default async function uploadView() {
       }
       setStatus(el, 'saving', 'A guardar…');
       try {
-        const doc = await api('/documents', jsonOpts('POST', { uploadId: c.u.uploadId, ocr: !!$('[data-ocr]', el)?.checked, ...c.form.read() }));
+        const dados = c.form.read();
+        // guardados sem rever: ficam com a etiqueta «Por rever» para se voltar a eles mais tarde
+        if (auto) dados.tags = [...new Set([...(dados.tags || []), 'Por rever'])];
+        const doc = await api('/documents', jsonOpts('POST', { uploadId: c.u.uploadId, ocr: !!$('[data-ocr]', el)?.checked, ...dados }));
         c.saved = true; ok++;
         $$('input,textarea,button[data-x],button[data-edit]', el).forEach((x) => (x.disabled = true));
         $$('.chipbox button', el).forEach((x) => x.remove());

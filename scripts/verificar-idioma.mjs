@@ -57,7 +57,7 @@ let problems = 0;
 for (const root of ROOTS) {
   if (!fs.existsSync(root)) continue;
   for (const f of walk(root)) {
-    if (f.endsWith('verificar-idioma.mjs')) continue;
+    if (/(verificar-idioma\.mjs|ocr-idiomas\.test\.js|i18n-en\.js)$/.test(f)) continue; // ficheiros com texto noutras línguas de propósito
     for (const [n, t] of humanText(f, fs.readFileSync(f, 'utf8'))) {
       const en = EN.exec(t);
       const br = BR.find(([re]) => re.test(t));

@@ -1,5 +1,6 @@
 /* Acessibilidade: tamanho do texto, tipos de letra (incl. dislexia), temas, espaçamento e leitura em voz alta. */
 import { $, $$, dialog, toast, closeAnimated, getSettings } from './core.js';
+import { getLang, setLang } from './i18n.js';
 
 const KEY = 'jurisindex.a11y';
 export const DEFAULTS = { scale: 1, font: 'default', theme: 'light', lh: 'normal', ls: 'normal', ws: 'normal', width: 'wide', tap: 'normal', links: 'default', focus: 'default', motion: 'default', keys: 'on', side: 'shown', rate: 1 };
@@ -146,6 +147,8 @@ export async function openA11yDialog() {
   const p = getPrefs();
   const radios = (name, items) => `<div class="opts" role="radiogroup">${items.map(([v, l, st]) => opt(name, v, l, p[name], st)).join('')}</div>`;
   const fields = `<div class="a11y">
+    <h3>Língua / Language</h3>
+    <div class="sizeRow" data-no-i18n><button type="button" class="btn" data-lang="pt" aria-pressed="${getLang() === 'pt'}">Português</button><button type="button" class="btn" data-lang="en" aria-pressed="${getLang() === 'en'}">English</button></div>
     <h3>Tamanho do texto</h3>
     <div class="sizeRow"><button type="button" class="btn" id="a_dec">Diminuir texto</button><button type="button" class="btn" id="a_inc">Aumentar texto</button>
       <output id="a_out" for="a_range">${Math.round(p.scale * 100)}%</output><button type="button" class="btn sm" id="a_reset_size">Tamanho normal</button></div>
@@ -193,6 +196,7 @@ export async function openA11yDialog() {
 }
 
 function bind(d) {
+  $$('[data-lang]', d).forEach((b) => (b.onclick = () => { if (b.dataset.lang !== getLang()) setLang(b.dataset.lang); }));
   const out = $('#a_out', d), range = $('#a_range', d);
   const setScale = (v) => {
     const s = Math.min(2.2, Math.max(0.85, Math.round(v * 20) / 20));

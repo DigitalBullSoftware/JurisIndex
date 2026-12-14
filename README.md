@@ -4,11 +4,22 @@
 
 <!-- idioma:en -->
 
+[![CI](https://img.shields.io/github/actions/workflow/status/putridpunk/JurisIndex/ci.yml?branch=main&label=CI&logo=github)](https://github.com/putridpunk/JurisIndex/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/putridpunk/JurisIndex?label=release&color=orange)](https://github.com/putridpunk/JurisIndex/releases/latest)
+[![licence](https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
+[![platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4?logo=windows&logoColor=white)](#how-to-install-windows)
+[![node](https://img.shields.io/badge/node.js-24-339933?logo=nodedotjs&logoColor=white)](package.json)
+[![electron](https://img.shields.io/badge/electron-desktop%20app-47848F?logo=electron&logoColor=white)](main.cjs)
+[![search](https://img.shields.io/badge/search-SQLite%20FTS5-003B57?logo=sqlite&logoColor=white)](src/db.js)
+[![ocr](https://img.shields.io/badge/OCR-PT%20%C2%B7%20EN%20%C2%B7%20FR%20%C2%B7%20ES-8A2BE2)](src/ocr.js)
+[![network](https://img.shields.io/badge/network-local%20only-brightgreen)](#are-your-documents-safe)
+[![language](https://img.shields.io/badge/app%20language-PT--PT%20%C2%B7%20EN-lightgrey)](#language)
+
 **Your legal library on your own computer.** Keep judgments, opinions, articles, contracts and e-mails in one place and find anything in seconds, even a sentence buried in a 200-page PDF.
 
 It works **only on your computer**: your documents never leave it and are never sent to any online service. No account and no password needed.
 
-> The app itself is in European Portuguese (it is built for Portuguese lawyers and researchers). This README and the release notes are provided in English first, then in Portuguese.
+> The app is in European Portuguese (it is built for Portuguese lawyers and researchers) and has an English interface you can choose under Accessibility → Language; some screens, such as the help pages, stay in Portuguese. This README and the release notes are provided in English first, then in Portuguese.
 
 ## What it is for
 

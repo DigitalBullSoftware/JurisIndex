@@ -1,5 +1,6 @@
 /* Núcleo partilhado: utilitários, API, diálogos e formatação. */
 import { norm } from './norm.js';
+import { getLang, locale } from './i18n.js';
 
 export const view = document.getElementById('view');
 export const $ = (s, r = document) => r.querySelector(s);
@@ -81,14 +82,15 @@ export const confirmDlg = (title, text, ok = 'Confirmar', danger = true) => dial
 
 /* ---------- formatação ---------- */
 export const fmtSize = (n) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(2) + ' GB');
-const MONTHS = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+const MONTHS_PT = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export function fmtDate(d) {
   if (!d) return '';
   const [y, m, day] = d.split('-');
-  return [day && +day, m && MONTHS[+m - 1], y].filter(Boolean).join(' ');
+  return [day && +day, m && (getLang() === 'en' ? MONTHS_EN : MONTHS_PT)[+m - 1], y].filter(Boolean).join(' ');
 }
-export const fmtTs = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
-export const fmtDateTime = (iso) => (iso ? new Date(iso).toLocaleString('pt-PT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+export const fmtTs = (iso) => (iso ? new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+export const fmtDateTime = (iso) => (iso ? new Date(iso).toLocaleString(locale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
 export const extBadge = (e) => `<span class="extbadge ${esc(e)}">${esc(e.toUpperCase())}</span>`;
 export const short = (s, n) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s);
 /** Esqueleto de uma página a carregar: dá a forma do que vai aparecer (leitores de ecrã ouvem «A carregar…»). */

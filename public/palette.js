@@ -13,7 +13,7 @@ let dlg, input, list, items = [], active = 0, timer = 0, seq = 0;
 
 /** Páginas do menu (sempre atuais) e ações que não são páginas. */
 function staticItems() {
-  const pages = $$('.sidebar nav a[href^="#/"]').map((a) => ({ label: a.textContent.trim(), hint: 'Página', run: () => { location.hash = a.getAttribute('href'); } }));
+  const pages = $$('.menu-esq nav a[href^="#/"]').map((a) => ({ label: a.textContent.trim(), hint: 'Página', run: () => { location.hash = a.getAttribute('href'); } }));
   const actions = [
     { label: 'Novo prazo', kw: 'lembrete audiência data limite', hint: 'Ação', run: async () => {
       const v = await deadlineDialog();

@@ -28,7 +28,7 @@ const STEPS = [
   { route: '#/', target: '.hero', title: 'A página inicial',
     text: `<p>Esta é a <b>página inicial</b>. A caixa grande serve para <b>pesquisar</b>: escreva o que procura (um nome, uma palavra, um tema) e carregue em «Pesquisar».</p>
       <p>Mais abaixo vê os documentos adicionados e abertos recentemente, os seus favoritos e as suas coleções.</p>` },
-  { route: '#/', target: '.sidebar nav', title: 'O menu à esquerda',
+  { route: '#/', target: '.menu-esq nav', title: 'O menu à esquerda',
     text: `<p>O <b>menu à esquerda</b> leva-o a todas as áreas da aplicação e está sempre visível, por isso nunca se perde.</p>
       <p>Carregue no nome <b>JurisIndex</b>, no topo do menu, para voltar à página inicial. O botão pequeno ao lado da pesquisa (ou <kbd>Ctrl</kbd> + <kbd>B</kbd>) <b>esconde o menu</b> para ter mais espaço, e volta a mostrá-lo.</p>
       <p>A caixa de pesquisa no topo da página também está sempre à mão, em qualquer ecrã.</p>

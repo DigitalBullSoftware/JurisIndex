@@ -46,7 +46,7 @@ export default async function library({ params, live }) {
   view.innerHTML = `
     <div class="page-head"><div><h1>${esc(title)}</h1><p>${col?.description ? esc(col.description) + ' · ' : ''}${plural(r.total, 'documento', 'documentos')}${hasFilters(params) ? ' com os filtros aplicados' : ' na biblioteca'}.</p></div>
       <div class="actions">${params.processo ? `<a class="btn" href="#/processo?${qs({ n: params.processo })}">Ver por ordem de data</a>` : ''}</div></div>
-    <div class="lib">
+    <div class="lib${cols_.length >= 5 ? ' wide-table' : ''}">
       <aside class="filters" aria-label="Filtros"><h2>Filtrar por</h2>
         ${sel('f1', 'Natureza do documento', f.natures, 'natureIs')}${sel('f2', 'Categoria', f.categories, 'category')}
         <div class="field"><label for="f6">Coleção</label><select id="f6" data-key="collection"><option value="">Todas</option>${cols.map((c) => `<option value="${c.id}" ${String(c.id) === params.collection ? 'selected' : ''}>${esc(c.name)} (${c.n})</option>`).join('')}</select></div>

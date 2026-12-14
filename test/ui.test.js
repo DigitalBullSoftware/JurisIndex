@@ -148,14 +148,14 @@ test('interface: leitura focada esconde o menu e sai com Esc', { skip, timeout: 
   const page = await ctx.newPage();
   await page.goto(`${base}/#/doc/1`);
   await page.waitForSelector('#bFocus');
-  assert.ok(await page.isVisible('.sidebar'));
+  assert.ok(await page.isVisible('.menu-esq'));
   await page.click('#bFocus');
   assert.ok(await page.evaluate(() => document.body.classList.contains('focus-read')));
-  assert.ok(!(await page.isVisible('.sidebar')) && !(await page.isVisible('.topbar')));
+  assert.ok(!(await page.isVisible('.menu-esq')) && !(await page.isVisible('.topbar')));
   assert.ok(await page.isVisible('#focusExit'));
   await page.keyboard.press('Escape');
   assert.ok(!(await page.evaluate(() => document.body.classList.contains('focus-read'))));
-  assert.ok(await page.isVisible('.sidebar'));
+  assert.ok(await page.isVisible('.menu-esq'));
   // sair do documento também desliga o modo
   await page.click('#bFocus');
   await page.evaluate(() => { location.hash = '#/library'; });
@@ -1030,19 +1030,19 @@ test('interface: o nome da app leva ao painel (sem botão «Painel») e o menu e
   const page = await ctx.newPage();
   await page.goto(`${base}/#/library`);
   await page.waitForSelector('#sideToggle');
-  assert.equal(await page.locator('.sidebar nav a', { hasText: /^Painel$/ }).count(), 0);
+  assert.equal(await page.locator('.menu-esq nav a', { hasText: /^Painel$/ }).count(), 0);
   await page.click('.brand');
   await page.waitForFunction(() => location.hash === '#/' || location.hash === '');
   await page.click('#sideToggle');
   await page.waitForFunction(() => document.documentElement.dataset.side === 'hidden');
-  assert.equal(await page.locator('.sidebar').isVisible(), false);
+  assert.equal(await page.locator('.menu-esq').isVisible(), false);
   assert.equal(await page.getAttribute('#sideToggle', 'aria-expanded'), 'false');
   await page.reload();
   await page.waitForSelector('#sideToggle');
-  assert.equal(await page.locator('.sidebar').isVisible(), false, 'continua escondido depois de recarregar');
+  assert.equal(await page.locator('.menu-esq').isVisible(), false, 'continua escondido depois de recarregar');
   await page.click('#sideToggle');
   await page.waitForFunction(() => !document.documentElement.dataset.side);
-  assert.equal(await page.locator('.sidebar').isVisible(), true);
+  assert.equal(await page.locator('.menu-esq').isVisible(), true);
   await page.close();
 });
 
@@ -1062,4 +1062,108 @@ test('interface: «Juntar à minha biblioteca» acrescenta o que falta de uma c�
   assert.match(await page.textContent('.toast'), /Juntado: 0 documentos novos, \d+ já existiam|Juntado: 0 documentos novos, 1 já existia/);
   assert.equal((await (await fetch(base + '/api/search?q=&pageSize=100')).json()).total, antes, 'nada se repetiu');
   await page.close();
+});
+
+/* ----- melhorias de interface: menu, avisos, tabela, guardar sem rever e língua ----- */
+test('interface: o estilo do leitor de PDF não repinta o menu da esquerda (ficava branco e ilegível depois de abrir um documento)', { skip, timeout: 60000 }, async () => {
+  const page = await ctx.newPage();
+  await page.goto(`${base}/#/library`);
+  await page.waitForSelector('.menu-esq');
+  const cor = () => page.evaluate(() => { const s = getComputedStyle(document.querySelector('.menu-esq')); return [s.backgroundColor, s.position, s.width]; });
+  const antes = await cor();
+  await page.addStyleTag({ url: `${base}/vendor/pdfjs/web/pdf_viewer.css` }); // é o que o leitor carrega ao abrir um PDF
+  await page.waitForTimeout(400);
+  assert.deepEqual(await cor(), antes, 'o menu mudou de cor, posição ou largura');
+  assert.notEqual(antes[0], 'rgb(255, 255, 255)');
+  await page.close();
+});
+
+test('interface: cada aviso do painel tem um × que o fecha e continua fechado ao mudar de página', { skip, timeout: 60000 }, async () => {
+  // um prazo para amanhã garante que há pelo menos um aviso no painel, seja qual for o estado das outras provas
+  const amanha = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  await fetch(`${base}/api/deadlines`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'Prazo para amanhã', date: amanha, kind: 'prazo', remindDays: 5 }) });
+  const page = await ctx.newPage();
+  await page.goto(`${base}/#/`);
+  await page.waitForSelector('.notice-x');
+  const n = await page.locator('.notice-x').count();
+  assert.ok(n >= 1);
+  await page.locator('.notice-x').first().click();
+  assert.equal(await page.locator('.notice-x').count(), n - 1);
+  await page.evaluate(() => { location.hash = '#/library'; });
+  await page.waitForSelector('#view h1');
+  await page.evaluate(() => { location.hash = '#/'; });
+  await page.waitForSelector('.hero');
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('.notice-x').count(), n - 1, 'o aviso fechado voltou a aparecer');
+  await page.evaluate(() => sessionStorage.clear());
+  await page.close();
+});
+
+test('interface: com todas as colunas a tabela da biblioteca cabe na largura, e o menu escondido dá-lhe mais espaço', { skip, timeout: 60000 }, async () => {
+  const page = await ctx.newPage();
+  await page.addInitScript(() => localStorage.setItem('jx.cols', JSON.stringify(['author', 'nature', 'date', 'tribunal', 'relator', 'keywords', 'tags'])));
+  await page.goto(`${base}/#/library`);
+  await page.waitForSelector('table.docs');
+  const medir = () => page.evaluate(() => { const t = document.querySelector('table.docs'); const w = t.closest('.tablewrap'); return { tabela: t.scrollWidth, caixa: w.clientWidth, pagina: document.documentElement.scrollWidth, janela: innerWidth }; });
+  let m = await medir();
+  assert.ok(m.tabela <= m.caixa + 1, `a tabela tem deslocação lateral (${m.tabela} > ${m.caixa})`);
+  assert.ok(m.pagina <= m.janela + 1, 'a página tem deslocação lateral');
+  const larguraAntes = m.caixa;
+  await page.click('#sideClose');
+  await page.waitForTimeout(400);
+  assert.equal(await page.isVisible('.menu-esq'), false);
+  assert.ok(await page.isVisible('.topbrand'), 'sem menu, o logótipo aparece no topo');
+  m = await medir();
+  assert.ok(m.caixa > larguraAntes, 'a tabela não ganhou espaço');
+  assert.ok(m.tabela <= m.caixa + 1);
+  await page.click('#sideToggle');
+  await page.waitForTimeout(400);
+  assert.equal(await page.isVisible('.menu-esq'), true);
+  await page.close();
+});
+
+test('interface: «Guardar já, sem rever» guarda com a etiqueta «Por rever» e deixa os repetidos na lista', { skip, timeout: 90000 }, async () => {
+  const page = await ctx.newPage();
+  await page.goto(`${base}/#/upload`);
+  await page.waitForSelector('#autoSave');
+  await page.check('#autoSave');
+  const ficheiro = (nome) => ({ name: nome, mimeType: 'text/plain', buffer: Buffer.from('Acórdão do Tribunal da Relação do Porto sobre a responsabilidade do locador. '.repeat(30) + nome, 'utf8') });
+  await page.setInputFiles('#pick', ficheiro('sem-rever-a.txt'));
+  await page.waitForFunction(() => [...document.querySelectorAll('.up-card .status')].some((s) => s.textContent === 'Guardado'), null, { timeout: 30000 });
+  const facets = await (await fetch(`${base}/api/facets`)).json();
+  assert.ok(facets.tags.some((t) => t.value === 'Por rever'), 'o documento não ficou com a etiqueta «Por rever»');
+  // o mesmo conteúdo outra vez: é repetido e fica na lista para decidir
+  await page.reload();
+  await page.waitForSelector('#autoSave');
+  assert.ok(await page.isChecked('#autoSave'), 'a escolha devia ficar guardada');
+  await page.setInputFiles('#pick', ficheiro('sem-rever-a.txt'));
+  await page.waitForSelector('.up-card');
+  await page.waitForTimeout(2500);
+  const estados = await page.locator('.up-card .status').allTextContents();
+  assert.deepEqual(estados, ['Por guardar']);
+  await page.evaluate(() => localStorage.removeItem('jurisindex.guardarSemRever'));
+  await page.close();
+});
+
+test('interface: em inglês o menu, a barra do topo e o painel passam a inglês, e a língua escolhe-se na janela de acessibilidade', { skip, timeout: 60000 }, async () => {
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'pt-PT' });
+  const page = await c.newPage();
+  const erros = [];
+  page.on('pageerror', (e) => erros.push(e.message));
+  await page.goto(`${base}/#/`);
+  await page.waitForSelector('.hero');
+  await page.click('#a11yTop');
+  await page.click('[data-lang="en"]'); // recarrega a página já em inglês
+  await page.waitForSelector('.hero');
+  await page.waitForTimeout(800);
+  const nav = await page.locator('.menu-esq nav a').allTextContents();
+  for (const t of ['Library', 'Favourites', 'Collections', 'Deadlines', 'Advanced search', 'Bin', 'Maintenance']) assert.ok(nav.some((x) => x.trim() === t), `falta «${t}» no menu: ${nav.join(' | ')}`);
+  assert.equal(await page.getAttribute('html', 'lang'), 'en');
+  assert.match(await page.locator('.hero h1').innerText(), /Your legal library/);
+  await page.evaluate(() => { location.hash = '#/library'; });
+  await page.waitForSelector('table.docs');
+  await page.waitForTimeout(500);
+  assert.match(await page.locator('#view h1').first().innerText(), /^Library$/);
+  assert.deepEqual(erros, []);
+  await c.close();
 });

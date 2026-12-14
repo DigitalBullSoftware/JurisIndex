@@ -1,6 +1,7 @@
 /* JurisIndex — frontend (módulos ES, sem dependências nem build) */
 import { view, $, $$, esc, hooks, go, remember, api, getSettings, confirmDlg, jsonOpts, skeletonHtml } from './core.js';
 import { initA11y, openA11yDialog } from './a11y.js';
+import { initI18n } from './i18n.js';
 import { initShortcuts, keysOn } from './shortcuts.js';
 import { initPalette } from './palette.js';
 import dashboard from './views/dashboard.js';
@@ -172,4 +173,5 @@ getSettings().then((s) => {
 }).catch(() => {});
 
 // as definições (por exemplo, as cores das etiquetas) carregam-se antes de desenhar a primeira página
+await initI18n(); // em inglês, traduz o menu e a barra do topo e passa a traduzir cada página que for desenhada
 getSettings().catch(() => {}).finally(() => route());

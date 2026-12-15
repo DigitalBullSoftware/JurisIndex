@@ -64,11 +64,16 @@ Remove-Item "$stage\dxcompiler.dll", "$stage\dxil.dll" -Force -ErrorAction Silen
 Write-Host "A verificar que a aplicação empacotada arranca..."
 $env:JURIS_DATA = Join-Path $env:TEMP ("jx-smoke-" + [guid]::NewGuid().ToString('N'))
 $env:ELECTRON_RUN_AS_NODE = '1'
-Push-Location "$stage\app"
-& "$stage\JurisIndex.exe" -e "import('./src/server.js').then(() => process.exit(0)).catch((e) => { console.error(e.message); process.exit(1); })"
-$smoke = $LASTEXITCODE
-Pop-Location
-Remove-Item $env:JURIS_DATA -Recurse -Force -ErrorAction SilentlyContinue
+# o executável é uma aplicação gráfica: só com Start-Process -Wait se espera por ele e se obtém o código de saída
+$js = '"import(''./src/server.js'').then(() => process.exit(0)).catch((e) => { console.error(e.message); process.exit(1); })"'
+$proc = Start-Process -FilePath "$stage\JurisIndex.exe" -ArgumentList '-e', $js -WorkingDirectory "$stage\app" -Wait -PassThru -NoNewWindow
+$smoke = $proc.ExitCode
+# o processo ainda pode ter a base de dados aberta por instantes: tenta de novo e, no fim, limpa também restos de compilações anteriores
+for ($i = 0; $i -lt 10 -and (Test-Path $env:JURIS_DATA); $i++) {
+  Remove-Item $env:JURIS_DATA -Recurse -Force -ErrorAction SilentlyContinue
+  if (Test-Path $env:JURIS_DATA) { Start-Sleep -Milliseconds 500 }
+}
+Get-ChildItem $env:TEMP -Directory -Filter 'jx-smoke-*' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item Env:JURIS_DATA, Env:ELECTRON_RUN_AS_NODE
 if ($smoke -ne 0) { throw 'A aplicação empacotada não arranca (ver a mensagem acima).' }
 

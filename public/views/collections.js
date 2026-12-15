@@ -1,5 +1,6 @@
 import { view, $, $$, esc, plural, api, jsonOpts, dialog, confirmDlg, toast, refresh, invalidate, download } from '../core.js';
 
+import { getLang } from '../i18n.js';
 import { askCollection } from '../ask.js';
 
 export default async function collections({ params, live }) {
@@ -35,7 +36,7 @@ export default async function collections({ params, live }) {
       fields: `<fieldset class="opts"><legend>Formato</legend><label class="check"><input type="radio" name="format" value="pdf" checked> PDF</label><label class="check"><input type="radio" name="format" value="docx"> Word (DOCX)</label></fieldset>
         <label class="check"><input type="checkbox" name="notes" value="1"> Incluir as minhas notas privadas</label>
         <p class="hint">As notas privadas ficam de fora, a menos que as inclua. Pense em quem vai receber o ficheiro.</p>` });
-    if (v) download(`/api/collections/${c.id}/summary?format=${v.format === 'docx' ? 'docx' : 'pdf'}&notes=${v.notes ? 1 : 0}`);
+    if (v) download(`/api/collections/${c.id}/summary?format=${v.format === 'docx' ? 'docx' : 'pdf'}&notes=${v.notes ? 1 : 0}&lang=${getLang()}`);
   }));
   $$('[data-edit]').forEach((b) => (b.onclick = async () => {
     const c = list.find((x) => String(x.id) === b.dataset.edit);

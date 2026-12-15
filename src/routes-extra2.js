@@ -15,6 +15,7 @@ import { status as semStatus, indexLibrary, search as semSearch, searchItems as 
 import { annotatePdf } from './annotpdf.js';
 import { buildSummary, summaryPdf, summaryDocx, templateDocx } from './summary.js';
 import { buildPrep, prepPdf, prepDocx } from './prep.js';
+import { langOf, strings } from './docstr.js';
 import { fillTemplate } from '../public/template.js';
 import { suggestDecision } from './decision-suggest.js';
 import { scanLibrary, nearPairs, scan as nearScan } from './near.js';
@@ -185,11 +186,12 @@ export function mountExtra2(app, c) {
     const s = buildSummary(idParam(req), { notes: req.query.notes === '1' });
     if (!s) throw httpErr(404, 'Coleção não encontrada.');
     const docx = req.query.format === 'docx';
-    const base = `Resumo - ${s.collection.name}`.replace(/[\\/:*?"<>|\r\n]/g, '_').slice(0, 100);
+    const lang = langOf(req);
+    const base = `${strings(lang).summaryPrefix} - ${s.collection.name}`.replace(/[\\/:*?"<>|\r\n]/g, '_').slice(0, 100);
     res.set({
       'content-type': docx ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf',
       'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(base + (docx ? '.docx' : '.pdf'))}`,
-    }).send(docx ? await summaryDocx(s) : await summaryPdf(s));
+    }).send(docx ? await summaryDocx(s, lang) : await summaryPdf(s, lang));
   }));
 
   /** Tudo o que se quer ter à mão numa audiência: documentos, prazos, passagens por categoria e fichas de decisão da coleção. */
@@ -203,11 +205,12 @@ export function mountExtra2(app, c) {
   app.get('/api/collections/:id/prep/export', wrap(async (req, res) => {
     const p = prepOf(req);
     const docx = req.query.format === 'docx';
-    const base = `Audiência - ${p.collection.name}`.replace(/[\\/:*?"<>|\r\n]/g, '_').slice(0, 100);
+    const lang = langOf(req);
+    const base = `${strings(lang).hearingPrefix} - ${p.collection.name}`.replace(/[\\/:*?"<>|\r\n]/g, '_').slice(0, 100);
     res.set({
       'content-type': docx ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf',
       'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(base + (docx ? '.docx' : '.pdf'))}`,
-    }).send(docx ? await prepDocx(p) : await prepPdf(p));
+    }).send(docx ? await prepDocx(p, lang) : await prepPdf(p, lang));
   }));
 
   /* ---------- reler os dados dos documentos já guardados ---------- */

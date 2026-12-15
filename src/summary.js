@@ -2,6 +2,7 @@
 import PDFDocument from 'pdfkit';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, AlignmentType, Footer, PageNumber } from 'docx';
 import * as store from './db.js';
+import { strings } from './docstr.js';
 
 export const pt = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d.split('-').reverse().join('/') : d || '');
 
@@ -28,13 +29,13 @@ export function buildSummary(collectionId, { notes = false } = {}) {
   return { collection: col, generatedAt: new Date().toISOString().slice(0, 10), docs, undated: docs.filter((d) => !d.date).length, deadlines, excerpts, notes: privateNotes, includeNotes: notes, cited, timeline };
 }
 
-const NOTE = 'Resumo gerado automaticamente pelo JurisIndex. Confirme sempre nos documentos originais.';
-const meta = (d) => [d.nature, d.author, d.date && pt(d.date), d.tribunal, d.relator && `relator(a) ${d.relator}`, d.source].filter(Boolean).join(' · ');
+const meta = (d, S) => [d.nature && S.voc(d.nature), d.author, d.date && pt(d.date), d.tribunal, d.relator && `${S.judge} ${d.relator}`, d.source].filter(Boolean).join(' · ');
 
 /* ---------- PDF ---------- */
-export function summaryPdf(s) {
+export function summaryPdf(s, lang = 'pt') {
+  const S = strings(lang);
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: 'A4', margin: 56, bufferPages: true, info: { Title: `Resumo: ${s.collection.name}`, Author: 'JurisIndex' } });
+    const doc = new PDFDocument({ size: 'A4', margin: 56, bufferPages: true, info: { Title: `${S.summary}: ${s.collection.name}`, Author: 'JurisIndex' } });
     const chunks = [];
     doc.on('data', (c) => chunks.push(c)); doc.on('end', () => resolve(Buffer.concat(chunks))); doc.on('error', reject);
     const h1 = (t) => { doc.moveDown(0.9).font('Helvetica-Bold').fontSize(14).fillColor('#22324d').text(t).moveDown(0.3).fillColor('#000'); };
@@ -44,45 +45,45 @@ export function summaryPdf(s) {
     doc.font('Helvetica-Bold').fontSize(22).fillColor('#22324d').text(s.collection.name);
     if (s.collection.description) para(s.collection.description, { size: 11, color: '#333' });
     doc.moveDown(0.4);
-    para(`Resumo de ${pt(s.generatedAt)} · ${s.docs.length} documento(s) · ${s.deadlines.length} prazo(s)`, { color: '#555', size: 10 });
+    para(S.summaryOf(pt(s.generatedAt), s.docs.length, s.deadlines.length), { color: '#555', size: 10 });
 
-    h1('Documentos');
-    if (!s.docs.length) none('Esta coleção ainda não tem documentos.');
-    s.docs.forEach((d, i) => { para(`${i + 1}. ${d.title}`, { bold: true }); para(meta(d) || 'Sem mais dados.', { color: '#444', size: 9.5, opts: { indent: 14 } }); doc.moveDown(0.3); });
+    h1(S.documents);
+    if (!s.docs.length) none(S.noDocs);
+    s.docs.forEach((d, i) => { para(`${i + 1}. ${d.title}`, { bold: true }); para(meta(d, S) || S.noMore, { color: '#444', size: 9.5, opts: { indent: 14 } }); doc.moveDown(0.3); });
 
-    h1('Cronologia');
-    if (!s.timeline.length) none('Nenhum documento ou prazo com data.');
-    for (const t of s.timeline) para(`${pt(t.date)}  ·  ${t.kind}: ${t.title}${t.detail ? ` (${t.detail})` : ''}`);
-    if (s.undated) para(`${s.undated} documento(s) sem data não aparecem na cronologia.`, { italic: true, color: '#555', size: 9.5 });
+    h1(S.timeline);
+    if (!s.timeline.length) none(S.noDated);
+    for (const t of s.timeline) para(`${pt(t.date)}  ·  ${S.voc(t.kind)}: ${t.title}${t.detail ? ` (${S.vocs(t.detail)})` : ''}`);
+    if (s.undated) para(S.undated(s.undated), { italic: true, color: '#555', size: 9.5 });
 
-    h1('Prazos');
-    if (!s.deadlines.length) none('Sem prazos registados.');
-    for (const d of s.deadlines) para(`${pt(d.date)}  ·  ${d.title} (${d.kind}) — ${d.done ? 'cumprido' : 'por cumprir'}${d.docTitle ? ` · ${d.docTitle}` : ''}${d.note ? ` · ${d.note}` : ''}`);
+    h1(S.deadlines);
+    if (!s.deadlines.length) none(S.noDeadlines);
+    for (const d of s.deadlines) para(`${pt(d.date)}  ·  ${d.title} (${S.voc(d.kind)}) — ${d.done ? S.done : S.pending}${d.docTitle ? ` · ${d.docTitle}` : ''}${d.note ? ` · ${d.note}` : ''}`);
 
-    h1('Excertos guardados');
-    if (!s.excerpts.length) none('Sem excertos guardados.');
+    h1(S.excerpts);
+    if (!s.excerpts.length) none(S.noExcerpts);
     for (const e of s.excerpts) {
       para(`«${e.quote}»`, { italic: true });
-      para(`${e.doc}${e.page ? `, pág. ${e.page}` : ''}${e.note ? ` — ${e.note}` : ''}`, { size: 9.5, color: '#444', opts: { indent: 14 } });
+      para(`${e.doc}${e.page ? `, ${S.page(e.page)}` : ''}${e.note ? ` — ${e.note}` : ''}`, { size: 9.5, color: '#444', opts: { indent: 14 } });
       doc.moveDown(0.4);
     }
 
     if (s.includeNotes) {
-      h1('Notas privadas');
-      if (!s.notes.length) none('Sem notas.');
-      for (const n of s.notes) para(`${n.doc}${n.page ? `, pág. ${n.page}` : ''}: ${n.text}`);
+      h1(S.privateNotes);
+      if (!s.notes.length) none(S.noNotes);
+      for (const n of s.notes) para(`${n.doc}${n.page ? `, ${S.page(n.page)}` : ''}: ${n.text}`);
     }
 
-    h1('Diplomas e referências citados');
-    if (!s.cited.length) none('Nenhuma referência reconhecida.');
-    for (const c of s.cited) para(`${c.label} (${c.n} documento${c.n === 1 ? '' : 's'})`);
+    h1(S.cited);
+    if (!s.cited.length) none(S.noCited);
+    for (const c of s.cited) para(`${c.label} (${S.citedN(c.n)})`);
 
     doc.moveDown(1.2);
-    para(NOTE, { italic: true, color: '#555', size: 9 });
+    para(S.summaryNote, { italic: true, color: '#555', size: 9 });
     const range = doc.bufferedPageRange();
     for (let i = 0; i < range.count; i++) {
       doc.switchToPage(i);
-      doc.font('Helvetica').fontSize(9).fillColor('#777').text(`Página ${i + 1} de ${range.count}`, 56, doc.page.height - 40, { align: 'center', width: doc.page.width - 112, lineBreak: false });
+      doc.font('Helvetica').fontSize(9).fillColor('#777').text(S.pageOf(i + 1, range.count), 56, doc.page.height - 40, { align: 'center', width: doc.page.width - 112, lineBreak: false });
     }
     doc.end();
   });
@@ -94,31 +95,32 @@ const p = (text, o = {}) => new Paragraph({ children: [run(text, o)], spacing: {
 const h = (text) => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text, font: 'Calibri', bold: true, size: 28, color: '22324D' })], spacing: { before: 320, after: 120 } });
 const cell = (text, w, bold) => new TableCell({ width: { size: w, type: WidthType.PERCENTAGE }, children: [new Paragraph({ children: [run(text, { size: 20, bold })] })] });
 
-export async function summaryDocx(s) {
+export async function summaryDocx(s, lang = 'pt') {
+  const S = strings(lang);
   const kids = [
     new Paragraph({ children: [new TextRun({ text: s.collection.name, font: 'Calibri', bold: true, size: 44, color: '22324D' })], spacing: { after: 80 } }),
     ...(s.collection.description ? [p(s.collection.description, { size: 24 })] : []),
-    p(`Resumo de ${pt(s.generatedAt)} · ${s.docs.length} documento(s) · ${s.deadlines.length} prazo(s)`, { color: '555555', size: 20 }),
-    h('Documentos'),
+    p(S.summaryOf(pt(s.generatedAt), s.docs.length, s.deadlines.length), { color: '555555', size: 20 }),
+    h(S.documents),
     ...(s.docs.length ? [new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
-      rows: [new TableRow({ tableHeader: true, children: [cell('N.º', 6, true), cell('Título', 44, true), cell('Dados', 50, true)] }),
-        ...s.docs.map((d, i) => new TableRow({ children: [cell(String(i + 1), 6), cell(d.title, 44), cell(meta(d), 50)] }))],
-    })] : [p('Esta coleção ainda não tem documentos.', { italics: true })]),
-    h('Cronologia'),
-    ...(s.timeline.length ? s.timeline.map((t) => p(`${pt(t.date)}  ·  ${t.kind}: ${t.title}${t.detail ? ` (${t.detail})` : ''}`)) : [p('Nenhum documento ou prazo com data.', { italics: true })]),
-    ...(s.undated ? [p(`${s.undated} documento(s) sem data não aparecem na cronologia.`, { italics: true, color: '555555', size: 20 })] : []),
-    h('Prazos'),
-    ...(s.deadlines.length ? s.deadlines.map((d) => p(`${pt(d.date)}  ·  ${d.title} (${d.kind}) — ${d.done ? 'cumprido' : 'por cumprir'}${d.docTitle ? ` · ${d.docTitle}` : ''}${d.note ? ` · ${d.note}` : ''}`)) : [p('Sem prazos registados.', { italics: true })]),
-    h('Excertos guardados'),
-    ...(s.excerpts.length ? s.excerpts.flatMap((e) => [p(`«${e.quote}»`, { italics: true, after: 40 }), p(`${e.doc}${e.page ? `, pág. ${e.page}` : ''}${e.note ? ` — ${e.note}` : ''}`, { size: 20, color: '444444', indent: 280, after: 160 })]) : [p('Sem excertos guardados.', { italics: true })]),
-    ...(s.includeNotes ? [h('Notas privadas'), ...(s.notes.length ? s.notes.map((n) => p(`${n.doc}${n.page ? `, pág. ${n.page}` : ''}: ${n.text}`)) : [p('Sem notas.', { italics: true })])] : []),
-    h('Diplomas e referências citados'),
-    ...(s.cited.length ? s.cited.map((c) => p(`${c.label} (${c.n} documento${c.n === 1 ? '' : 's'})`)) : [p('Nenhuma referência reconhecida.', { italics: true })]),
-    p(NOTE, { italics: true, color: '555555', size: 18, after: 0 }),
+      rows: [new TableRow({ tableHeader: true, children: [cell(S.no, 6, true), cell(S.title, 44, true), cell(S.details, 50, true)] }),
+        ...s.docs.map((d, i) => new TableRow({ children: [cell(String(i + 1), 6), cell(d.title, 44), cell(meta(d, S), 50)] }))],
+    })] : [p(S.noDocs, { italics: true })]),
+    h(S.timeline),
+    ...(s.timeline.length ? s.timeline.map((t) => p(`${pt(t.date)}  ·  ${S.voc(t.kind)}: ${t.title}${t.detail ? ` (${S.vocs(t.detail)})` : ''}`)) : [p(S.noDated, { italics: true })]),
+    ...(s.undated ? [p(S.undated(s.undated), { italics: true, color: '555555', size: 20 })] : []),
+    h(S.deadlines),
+    ...(s.deadlines.length ? s.deadlines.map((d) => p(`${pt(d.date)}  ·  ${d.title} (${S.voc(d.kind)}) — ${d.done ? S.done : S.pending}${d.docTitle ? ` · ${d.docTitle}` : ''}${d.note ? ` · ${d.note}` : ''}`)) : [p(S.noDeadlines, { italics: true })]),
+    h(S.excerpts),
+    ...(s.excerpts.length ? s.excerpts.flatMap((e) => [p(`«${e.quote}»`, { italics: true, after: 40 }), p(`${e.doc}${e.page ? `, ${S.page(e.page)}` : ''}${e.note ? ` — ${e.note}` : ''}`, { size: 20, color: '444444', indent: 280, after: 160 })]) : [p(S.noExcerpts, { italics: true })]),
+    ...(s.includeNotes ? [h(S.privateNotes), ...(s.notes.length ? s.notes.map((n) => p(`${n.doc}${n.page ? `, ${S.page(n.page)}` : ''}: ${n.text}`)) : [p(S.noNotes, { italics: true })])] : []),
+    h(S.cited),
+    ...(s.cited.length ? s.cited.map((c) => p(`${c.label} (${S.citedN(c.n)})`)) : [p(S.noCited, { italics: true })]),
+    p(S.summaryNote, { italics: true, color: '555555', size: 18, after: 0 }),
   ];
-  const footer = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: ['Página ', PageNumber.CURRENT, ' de ', PageNumber.TOTAL_PAGES], font: 'Calibri', size: 18, color: '777777' })] })] });
-  const d = new Document({ creator: 'JurisIndex', title: `Resumo: ${s.collection.name}`, sections: [{ footers: { default: footer }, children: kids }] });
+  const footer = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [S.pageWord, PageNumber.CURRENT, S.ofWord, PageNumber.TOTAL_PAGES], font: 'Calibri', size: 18, color: '777777' })] })] });
+  const d = new Document({ creator: 'JurisIndex', title: `${S.summary}: ${s.collection.name}`, sections: [{ footers: { default: footer }, children: kids }] });
   return Packer.toBuffer(d);
 }
 

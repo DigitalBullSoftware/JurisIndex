@@ -1,4 +1,5 @@
 import { view, $, $$, esc, plural, api, jsonOpts, dialog, confirmDlg, toast, refresh, downloadBlob, download, fmtDate, fmtTs, short } from '../core.js';
+import { getLang } from '../i18n.js';
 import { cite, STYLES } from '../cite.js';
 import { CATS, catChip } from '../categories.js';
 import { bindListKeys, press } from '../listkeys.js';
@@ -51,7 +52,7 @@ export default async function excerpts({ params, live }) {
     const blob = new Blob([list.map((x) => excerptText(x, style)).join('\n\n') + '\n'], { type: 'text/plain;charset=utf-8' });
     downloadBlob(blob, 'excertos.txt');
   };
-  $('#exDocx').onclick = () => { download('/api/excerpts.docx?' + new URLSearchParams({ ...(q ? { q } : {}), ...(cat ? { color: cat } : {}), style })); toast('O rascunho em Word vai ser descarregado, com as categorias separadas.'); };
+  $('#exDocx').onclick = () => { download('/api/excerpts.docx?' + new URLSearchParams({ ...(q ? { q } : {}), ...(cat ? { color: cat } : {}), style, lang: getLang() })); toast('O rascunho em Word vai ser descarregado, com as categorias separadas.'); };
   $$('[data-similar]').forEach((b) => (b.onclick = async () => {
     let r;
     try { r = await api(`/annotations/${b.dataset.similar}/similar`); } catch (e) { toast(e.message, true); return; }

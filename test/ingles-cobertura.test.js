@@ -49,7 +49,7 @@ test('inglês: as mensagens de erro do servidor têm tradução', () => {
     }
   }
   // varrimento geral: qualquer frase em português escrita no servidor tem de ter tradução, exceto as que são conteúdo (documentos gerados, instruções ao modelo, registos)
-  const GERADOS = /^(prep|summary|excerpts-export)\.js$/;
+  const GERADOS = /^(prep|summary|excerpts-export|docstr)\.js$/;
   const CONTEUDO = /^(UPDATE|SELECT|INSERT|DELETE)\b|^(Indica a página|Pergunta:|Evita|Resume|Responde)|^(Sem atividade|Importado de um pacote|Referências importadas|Não foi possível abrir o instalador)/;
   for (const f of fs.readdirSync(src).filter((x) => x.endsWith('.js') && !GERADOS.test(x))) {
     fs.readFileSync(path.join(src, f), 'utf8').split('\n').forEach((l, i) => {
@@ -105,4 +105,20 @@ test('inglês: percentagens e contagens usam a escrita inglesa', () => {
   assert.equal(tr('0 %'), '0%');
   assert.equal(tr('6 KB · 5,440 caracteres pesquisáveis'), '6 KB · 5,440 searchable characters');
   assert.equal(tr('Nota guardada às 14:05.'), 'Note saved at 14:05.');
+});
+
+test('inglês: os textos escolhidos por operadores ternários dentro do HTML das páginas têm tradução', () => {
+  const sem = [];
+  for (const f of ficheiros) {
+    if (/i18n|tutorial|help|shortcuts/.test(path.basename(f))) continue;
+    fs.readFileSync(f, 'utf8').split('\n').forEach((linha, i) => {
+      if (!/<(h\d|p|span|b|button|a|label|div|li|td|th|small|summary)\b/.test(linha)) return;
+      for (const m of linha.matchAll(/[?:]\s*'((?:\\.|[^'\\\n$`])+)'/g)) {
+        const t = m[1].replace(/\\'/g, "'").trim();
+        if (t.length < 8 || !/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ¿«“]/.test(t) || !t.includes(' ') || NAO_TRADUZ.test(t) || /[=<>{}$]|\.\w|#\//.test(t)) continue;
+        if (!traduzido(t)) sem.push(`${path.basename(f)}:${i + 1}: ${t}`);
+      }
+    });
+  }
+  assert.deepEqual(sem, [], 'textos (ternários) sem tradução para inglês:\n' + sem.join('\n'));
 });

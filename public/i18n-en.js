@@ -918,7 +918,7 @@ Object.assign(WORDS, {
   "Importar as referências escolhidas": "Import the chosen references",
   "Pasta": "Folder",
   "Usar o nome da subpasta de cada documento como categoria": "Use each document’s subfolder name as its category",
-  "Marcar os documentos com a etiqueta “Por rever”, para os rever depois": "Mark the documents with the “To review” tag, to review them later",
+  "Marcar os documentos com a etiqueta “Por rever”, para os rever depois": "Mark the documents with the “Por rever” (to review) tag, to review them later",
   "Ler por OCR os PDF digitalizados (sem texto), em segundo plano": "Read scanned PDFs (with no text) by OCR, in the background",
   "Ficheiros que já existem na biblioteca são ignorados. Se a importação for interrompida, escolha a mesma pasta outra vez: o que já foi importado não é repetido.": "Files that already exist in the library are ignored. If the import is interrupted, choose the same folder again: what was already imported is not repeated.",
   "Não feche esta página até terminar. Pode demorar vários minutos se a pasta for grande.": "Do not close this page until it finishes. It can take several minutes if the folder is large.",
@@ -959,7 +959,7 @@ PATTERNS.unshift(
   [/^etiquetas: (.+)$/, (m) => `tags: ${m[1]}`],
   [/^(Este documento|O documento que está a carregar) tem o texto (\d+) % igual ao de (outro documento já guardado|outros documentos já guardados)\. Não é uma cópia exata \(o ficheiro é diferente\), mas o conteúdo é quase o mesmo\.$/, (m) => `${m[1] === 'Este documento' ? 'This document' : 'The document you are uploading'} has text that is ${m[2]}% identical to ${m[3] === 'outro documento já guardado' ? 'another document already saved' : 'other documents already saved'}. It is not an exact copy (the file is different), but the content is almost the same.`],
   [/^(\d+) documentos? (?:não tem|não têm)$/, (m) => `${m[1]} ${m[1] === '1' ? 'document does' : 'documents do'} not have`],
-  [/^A leitura por OCR falhou(?: \((.+)\))?\.$/, (m) => `Reading by OCR failed${m[1] ? ` (${m[1]})` : ''}.`],
+  [/^A leitura por OCR falhou(?: \((.+)\))?\.$/, (m, tr) => `Reading by OCR failed${m[1] ? ` (${tr(m[1])})` : ''}.`],
 );
 Object.assign(WORDS, { 'O assistente corre neste computador e lê o texto deste documento; nada sai daqui. As respostas podem ter erros: confirme sempre no documento.': 'The assistant runs on this computer and reads this document’s text; nothing leaves here. Answers may contain errors: always check against the document.' });
 PATTERNS.unshift([/^A última verificação da biblioteca \((.+)\) encontrou (\d+) problemas?\.$/, (m) => `The last library check (${m[1]}) found ${m[2]} ${m[2] === '1' ? 'problem' : 'problems'}.`]);
@@ -1160,3 +1160,53 @@ PATTERNS.unshift(
   [/^passou há (\d+) dias?$/, (m) => `passed ${m[1]} ${m[1] === '1' ? 'day' : 'days'} ago`],
   [/^concluído$/, () => 'done'],
 );
+// texto que o servidor guarda nos dados (descrições de coleções, andamento do OCR, estado da pasta vigiada) e a interface mostra
+Object.assign(WORDS, {
+  'Importado de um pacote de partilha.': 'Imported from a sharing package.',
+  'Referências importadas.': 'Imported references.',
+  'releitura': 're-read',
+  'a preparar': 'preparing',
+  'na fila': 'in the queue',
+  '. O documento fica pesquisável quando terminar; pode continuar a trabalhar.': '. The document becomes searchable when it finishes; you can keep working.',
+  'importado': 'imported',
+  'duplicado': 'duplicate',
+  'erro': 'error',
+});
+PATTERNS.unshift(
+  [/^(\d+) de (\d+) páginas?$/, (m) => `${m[1]} of ${m[2]} ${m[2] === '1' ? 'page' : 'pages'}`],
+  [/^quase duplicado de «(.*)» \((\d+) ?%\)$/, (m) => `near duplicate of «${m[1]}» (${m[2]}%)`],
+);
+Object.assign(WORDS, {
+  '— o JurisIndex lê o texto e sugere os dados da ficha': '— JurisIndex reads the text and suggests the record’s details',
+  'Adicione os seus documentos para começar a organizá-los.': 'Add your documents to start organising them.',
+});
+// textos de estados vazios e de avisos que a página escolhe consoante o caso
+Object.assign(WORDS, {
+  'Excerto guardado': 'Saved excerpt',
+  'Nenhum artigo encontrado': 'No article found',
+  'Ainda não há artigos reconhecidos': 'No articles recognised yet',
+  'Experimente outro termo.': 'Try another term.',
+  'Nenhuma cláusula encontrada': 'No clause found',
+  'Experimente outras palavras.': 'Try other words.',
+  'Mostrar só as diferenças': 'Show only the differences',
+  'Mostrar o texto todo': 'Show the whole text',
+  'Nenhuma ficha corresponde aos filtros': 'No record matches the filters',
+  'Já tem ficha': 'Already has a record',
+  'Sem alterações registadas.': 'No changes recorded.',
+  'A análise está a decorrer…': 'The analysis is running…',
+  'Nenhum excerto encontrado': 'No excerpt found',
+  'Experimente outros termos.': 'Try other terms.',
+  'Todos os documentos têm texto pesquisável.': 'All documents have searchable text.',
+  'Nenhum documento lido por OCR parece ter ficado com pouco texto nem com muitos erros': 'No document read by OCR seems to have ended up with little text or many errors',
+  'Ainda não foi feita nenhuma verificação.': 'No check has been run yet.',
+  'Atualizar o índice': 'Update the index',
+  'Criar o índice': 'Create the index',
+  'Ainda não tem nenhum modelo instalado no Ollama.': 'You do not have any model installed in Ollama yet.',
+  'Citado por vários documentos': 'Cited by several documents',
+  'As coleções escolhidas podem estar vazias ou ainda sem índice. Experimente «Toda a biblioteca» ou complete o índice em Manutenção.': 'The chosen collections may be empty or not yet indexed. Try “The whole library” or complete the index in Maintenance.',
+  'O índice pode estar vazio. Crie-o em Manutenção, no assistente.': 'The index may be empty. Create it in Maintenance, in the assistant.',
+  'Não foram encontrados PDF, DOCX, DOC ou TXT nesta pasta.': 'No PDF, DOCX, DOC or TXT files were found in this folder.',
+  'A pasta está vazia, ou a aplicação não conseguiu ler o seu conteúdo.': 'The folder is empty, or the application could not read its contents.',
+  'Importação interrompida.': 'Import interrupted.',
+  'Importação concluída.': 'Import finished.',
+});

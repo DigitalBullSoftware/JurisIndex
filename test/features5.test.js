@@ -72,6 +72,12 @@ test('resumo de um processo: PDF e Word com documentos, prazos e excertos; notas
   const zip = await JSZip.loadAsync(Buffer.from(await docx.arrayBuffer()));
   const xml = await zip.file('word/document.xml').async('string');
   assert.ok(xml.includes('Processo 1234') && xml.includes('Contestação do réu') && !xml.includes('SEGREDO'));
+  // com a interface em inglês, o resumo sai em inglês (os dados do utilizador ficam como estão)
+  const en = await fetch(base + `/api/collections/${col}/summary?format=docx&lang=en`);
+  assert.match(en.headers.get('content-disposition'), /Summary/);
+  const xmlEn = await (await JSZip.loadAsync(Buffer.from(await en.arrayBuffer()))).file('word/document.xml').async('string');
+  for (const t2 of ['Documents', 'Timeline', 'Deadlines', 'Processo 1234', 'Contestação do réu']) assert.ok(xmlEn.includes(t2), 'falta no Word em inglês: ' + t2);
+  assert.ok(!xmlEn.includes('Cronologia') && !xmlEn.includes('por cumprir'));
   assert.equal((await j('/api/collections/99999/summary')).status, 404);
 });
 

@@ -1,4 +1,5 @@
 import { view, $, $$, esc, plural, api, fmtDate, toast, download } from '../core.js';
+import { getLang } from '../i18n.js';
 import { askCollection } from '../ask.js';
 import { CATS, catOf, catChip } from '../categories.js';
 
@@ -67,7 +68,7 @@ export default async function audiencia({ params, live }) {
   $$('[data-cat]').forEach((c) => (c.onchange = () => go({ cat: $$('[data-cat]').filter((x) => x.checked).map((x) => x.dataset.cat).join(',') || 'amarelo' })));
   $('#audNotes').onchange = (e) => go({ notas: e.target.checked ? '1' : '' });
   $('#audPrint').onclick = () => window.print();
-  const file = (format) => download(`/api/collections/${encodeURIComponent(params.collection)}/prep/export?format=${format}&cat=${[...cats].join(',')}&notes=${withNotes ? 1 : 0}`);
+  const file = (format) => download(`/api/collections/${encodeURIComponent(params.collection)}/prep/export?format=${format}&cat=${[...cats].join(',')}&notes=${withNotes ? 1 : 0}&lang=${getLang()}`);
   $('#audPdf').onclick = () => file('pdf');
   $('#audDocx').onclick = () => file('docx');
   $('#audAsk').onclick = () => askCollection(params.collection, p.collection.name);

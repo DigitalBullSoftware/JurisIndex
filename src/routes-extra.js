@@ -23,6 +23,7 @@ import { ptError, paragraphsOf } from './util.js';
 import { mountExtra2 } from './routes-extra2.js';
 import { localUrl } from './ai.js';
 import { excerptsDocx, documentNotesDocx } from './excerpts-export.js';
+import { langOf, strings } from './docstr.js';
 
 const VERSION = (() => { try { return JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version; } catch { return '0'; } })();
 const flag = (k) => store.getSetting(k) === '1';
@@ -48,9 +49,10 @@ export function mountExtra(app, c) {
     if (!anns.length) throw httpErr(404, 'Este documento ainda não tem notas nem excertos.');
     const paragraphs = doc.paged ? [] : paragraphsOf(store.getContent(id));
     const style = STYLES[req.query.style] ? String(req.query.style) : 'np405';
-    const name = `Notas - ${doc.title}`.replace(/[\\/:*?"<>|\r\n]/g, '_').slice(0, 100) + '.docx';
+    const lang = langOf(req);
+    const name = `${strings(lang).notesPrefix} - ${doc.title}`.replace(/[\\/:*?"<>|\r\n]/g, '_').slice(0, 100) + '.docx';
     res.set({ 'content-type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'content-disposition': contentDisposition('attachment', name) })
-      .send(await documentNotesDocx({ ...doc, authors: doc.authors }, anns, paragraphs, { style }));
+      .send(await documentNotesDocx({ ...doc, authors: doc.authors }, anns, paragraphs, { style, lang }));
   }));
   /** O texto guardado de um documento, parágrafo a parágrafo (para anotar passagens em Word e outros ficheiros sem páginas). */
   app.get('/api/documents/:id/paragraphs', (req, res) => {
@@ -70,7 +72,7 @@ export function mountExtra(app, c) {
     const list = store.listExcerpts(String(req.query.q ?? '').slice(0, 200), 5000, String(req.query.color ?? ''));
     if (!list.length) throw httpErr(404, 'Não há excertos para exportar.');
     const style = STYLES[req.query.style] ? String(req.query.style) : 'np405';
-    const buf = await excerptsDocx(list.slice().reverse(), { style, byCategory: req.query.agrupar !== '0' });
+    const buf = await excerptsDocx(list.slice().reverse(), { style, byCategory: req.query.agrupar !== '0', lang: langOf(req) });
     res.set({ 'content-type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'content-disposition': contentDisposition('attachment', 'excertos-jurisindex.docx') }).send(buf);
   }));
 

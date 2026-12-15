@@ -1,4 +1,4 @@
-import { locale } from '../i18n.js';
+import { locale, getLang } from '../i18n.js';
 import { view, $, $$, esc, qs, plural, api, jsonOpts, dialog, confirmDlg, toast, getFacets, invalidate, go, refresh, sleep, extBadge, fmtDate, fmtTs, fmtSize, fmtDateTime, kwChips, download, getSettings, tagChip } from '../core.js';
 import { a11yQuery, speak, stopSpeaking, ttsAvailable } from '../a11y.js';
 import { excerptText, currentStyle } from './excerpts.js';
@@ -175,7 +175,7 @@ export default async function docView({ params, args, live }) {
     const box = $('#ocrBox');
     if (!box) return;
     if (d.ocrStatus === 'pending' || d.ocrStatus === 'running') {
-      box.innerHTML = `<div class="notice info"><span class="spin"></span><b>OCR em curso</b> ${esc(d.ocrProgress || 'na fila')}. O documento fica pesquisável quando terminar; pode continuar a trabalhar.</div>`;
+      box.innerHTML = `<div class="notice info"><span class="spin"></span><b>OCR em curso</b> <span>${esc(d.ocrProgress || 'na fila')}</span>. O documento fica pesquisável quando terminar; pode continuar a trabalhar.</div>`;
       poll();
     } else if (d.ext === 'pdf' && (d.ocrStatus === 'needed' || d.ocrStatus === 'failed')) {
       box.innerHTML = `<div class="notice warn">${d.ocrStatus === 'failed' ? `A leitura por OCR falhou${d.ocrProgress ? ` (${esc(d.ocrProgress)})` : ''}. ` : 'Este PDF não tem texto pesquisável (foi digitalizado). '}<button class="btn sm" id="bOcr">Tornar pesquisável (OCR)</button></div>`;
@@ -331,7 +331,7 @@ export default async function docView({ params, args, live }) {
   };
   $('#annForm').onsubmit = (e) => { e.preventDefault(); addAnn('excerpt'); };
   $('#annNoteBtn').onclick = () => addAnn('note');
-  if ($('#annDocx')) $('#annDocx').onclick = () => { download(`/api/documents/${id}/notes.docx?style=${currentStyle()}`); toast('O ficheiro Word vai ser descarregado, com a citação do documento e as notas pela ordem do texto.'); };
+  if ($('#annDocx')) $('#annDocx').onclick = () => { download(`/api/documents/${id}/notes.docx?style=${currentStyle()}&lang=${getLang()}`); toast('O ficheiro Word vai ser descarregado, com a citação do documento e as notas pela ordem do texto.'); };
   $$('[data-gopara]').forEach((b) => (b.onclick = () => setParaMode(true, +b.dataset.gopara)));
   if (paraMode) setParaMode(true, 0, params.frase || '');
   $$('[data-gopage]').forEach((b) => (b.onclick = () => showPage(+b.dataset.gopage)));

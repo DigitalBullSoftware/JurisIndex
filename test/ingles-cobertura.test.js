@@ -72,3 +72,21 @@ test('inglês: as mensagens de erro do servidor têm tradução', () => {
   for (const t of ['O ficheiro excede o limite de 100 MB.', 'Demasiados ficheiros de uma só vez.', 'Erro no carregamento.', 'Ocorreu um problema inesperado. Tente novamente; se persistir, reinicie a aplicação.']) if (!traduzido(t)) sem.push('server.js: ' + t);
   assert.deepEqual(sem, [], 'erros do servidor sem tradução para inglês:\n' + sem.join('\n'));
 });
+
+test('inglês: os textos fixos das páginas (botões, dicas, mensagens de estado) têm tradução', () => {
+  const sem = [];
+  for (const f of ficheiros) {
+    if (/i18n|tutorial|help|shortcuts/.test(path.basename(f))) continue;
+    const src = fs.readFileSync(f, 'utf8');
+    const cands = [];
+    for (const m of src.matchAll(/>([^<>`${}\n]{4,}?)</g)) cands.push(m[1]);
+    for (const m of src.matchAll(/\b(?:title|placeholder|aria-label|alt)="([^"${}]{4,})"/g)) cands.push(m[1]);
+    for (const c of cands) {
+      const t = c.replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+      if (t.length < 4 || !/\p{L}/u.test(t) || /'\s*[+:]|\\/.test(t)) continue; // pedaços de código e caminhos de exemplo
+      if (!/[ãõçáéíóúâêôà]|\b(não|para|com|uma|que|dos|das|está|ainda|todos|sem|mais|este|esta|pasta|ficheiros?|documentos?)\b/i.test(t)) continue;
+      if (!traduzido(t)) sem.push(`${path.basename(f)}: ${t}`);
+    }
+  }
+  assert.deepEqual(sem, [], 'textos das páginas sem tradução para inglês:\n' + sem.join('\n'));
+});

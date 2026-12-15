@@ -1316,3 +1316,21 @@ test('interface: um ficheiro que o servidor recusa por inteiro (acima do limite)
   assert.match(await page.locator('.up-card').first().innerText(), /Not added[\s\S]*exceeds the 100 MB limit/);
   await c.close();
 });
+
+test('interface: a manutenção avisa quando a pasta vigiada não está acessível (e em inglês também)', { skip, timeout: 60000 }, async () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'juris-ausente-'));
+  const put = (b) => fetch(`${base}/api/watch`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
+  assert.equal((await put({ enabled: true, folder: pasta })).status, 200);
+  fs.rmSync(pasta, { recursive: true, force: true });
+  try {
+    for (const [lang, re] of [['pt', /não está acessível/], ['en', /not accessible/]]) {
+      const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'pt-PT' });
+      await c.addInitScript((l) => { try { localStorage.setItem('jurisindex.lang', l); } catch { /* quadros isolados não têm armazenamento */ } }, lang);
+      const page = await c.newPage();
+      await page.goto(`${base}/#/manutencao`);
+      await page.waitForSelector('#watchMissing', { state: 'attached', timeout: 15000 });
+      assert.match(await page.locator('#watchMissing').textContent(), re);
+      await c.close();
+    }
+  } finally { await put({ enabled: false, folder: '' }); }
+});

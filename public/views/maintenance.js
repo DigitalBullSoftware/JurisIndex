@@ -52,6 +52,7 @@ export default async function maintenance({ live }) {
 
       <section class="card"><h2>Pasta vigiada</h2>
         <p>Os documentos colocados nesta pasta do computador são importados automaticamente, assim que o sistema os deteta. Os ficheiros originais ficam onde estão.</p>
+        ${watch.missing ? '<div class="notice warn" id="watchMissing">A pasta vigiada não está acessível neste momento (disco retirado ou rede em baixo?). A vigilância retoma sozinha quando a pasta voltar.</div>' : ''}
         <form id="watchForm">
           <label class="check"><input type="checkbox" name="enabled" ${cfg.enabled ? 'checked' : ''}> Importar automaticamente</label>
           <div class="field"><label for="w_folder">Pasta a vigiar (caminho completo)</label><input id="w_folder" name="folder" value="${esc(cfg.folder)}" placeholder="C:\\Documentos\\Juridico" autocomplete="off"></div>

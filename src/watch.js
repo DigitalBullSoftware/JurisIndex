@@ -153,8 +153,11 @@ function restart() {
 }
 
 export function watchStatus() {
+  const config = getWatchConfig();
   return {
-    config: getWatchConfig(),
+    config,
+    // a pasta vigiada desapareceu (disco externo retirado, rede em baixo): a vigilância retoma sozinha quando voltar
+    missing: !!(config.enabled && config.folder && !fs.existsSync(config.folder)),
     running: busy,
     live: !!watcher,
     lastRun,

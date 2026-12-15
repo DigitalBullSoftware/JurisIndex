@@ -38,9 +38,10 @@ function node(n) {
     if (!n.parentElement || SKIP.test(n.parentElement.tagName) || n.parentElement.closest('[data-no-i18n]')) return;
     const v = tr(n.nodeValue);
     if (v !== n.nodeValue) n.nodeValue = v;
-  } else if (n.nodeType === 1 && !SKIP.test(n.tagName) && !n.closest('[data-no-i18n]')) {
+  } else if (n.nodeType === 1 && !n.closest('[data-no-i18n]')) {
     for (const a of ATTRS) { const v = n.getAttribute(a); if (v) { const t = tr(v); if (t !== v) n.setAttribute(a, t); } }
-    for (const c of n.childNodes) node(c);
+    // os atributos (p. ex. o texto de ajuda de uma caixa de texto) traduzem-se sempre; o conteúdo de caixas de texto e de código fica como está
+    if (!SKIP.test(n.tagName)) for (const c of n.childNodes) node(c);
   }
 }
 

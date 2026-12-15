@@ -175,7 +175,7 @@ getSettings().then((s) => {
 // as definições (por exemplo, as cores das etiquetas) carregam-se antes de desenhar a primeira página
 if (devePerguntarLingua()) {
   // primeira utilização num sistema que não está em português: pergunta uma vez (o texto está nas duas línguas, porque ainda não se sabe qual)
-  const quer = await dialog({ title: 'Language / Língua', text: 'Your system is not set to Portuguese. JurisIndex is in European Portuguese and also has an English interface, although some screens are still only in Portuguese. You can change this later under Accessibility → Language. / O seu sistema não está em português. O JurisIndex está em português de Portugal e tem também uma interface em inglês. Pode mudar mais tarde em Acessibilidade → Língua.', ok: 'Use English', cancel: 'Continuar em português', danger: false });
+  const quer = await dialog({ title: 'Language / Língua', text: 'Your system is not set to Portuguese. JurisIndex is in European Portuguese and also has an English interface (your documents stay in their own language). You can change this later under Accessibility → Language. / O seu sistema não está em português. O JurisIndex está em português de Portugal e tem também uma interface em inglês (os seus documentos mantêm a língua em que estão). Pode mudar mais tarde em Acessibilidade → Língua.', ok: 'Use English', cancel: 'Continuar em português', danger: false });
   setLang(quer === null ? 'pt' : 'en', quer !== null);
 }
 await initI18n(); // em inglês, traduz o menu e a barra do topo e passa a traduzir cada página que for desenhada

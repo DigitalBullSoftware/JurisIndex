@@ -683,7 +683,7 @@ Object.assign(WORDS, {
 });
 PATTERNS.unshift(
   [/^A verificação falhou: (\d+) ficheiro\(s\) não foram copiados corretamente\.$/, (m) => `The check failed: ${m[1]} file(s) were not copied correctly.`],
-  [/^Formato "(.+)" não suportado\. Use (.+)\.$/, (m) => `Format “${m[1]}” is not supported. Use ${m[2]}.`],
+  [/^Formato "(.+)" não suportado\. Use (.+)\.$/, (m) => `Format “${m[1]}” is not supported. Use ${m[2].replace(/e-mail/g, 'email').replace(/imagem/g, 'image').replace(/ ou /g, ' or ')}.`],
   [/^O conteúdo do ficheiro não corresponde ao formato (\.\w+) \(ficheiro corrompido ou renomeado\)\.$/, (m) => `The file’s content does not match the ${m[1]} format (corrupted or renamed file).`],
   [/^O site respondeu com um erro \((\d+)\)\.$/, (m) => `The site responded with an error (${m[1]}).`],
   [/^Tarefa desconhecida: (.+)$/, (m) => `Unknown task: ${m[1]}`],
@@ -1269,3 +1269,20 @@ PATTERNS.unshift([/^(Natureza|Autor|Palavra-chave|Etiqueta|Tribunal|Relator\(a\)
   if (nome === m[1]) return null;
   return `${nome}: ${/^(Natureza|Categoria|Tipo de peça)$/.test(m[1]) ? tr(m[2]) : m[2]}`;
 }]);
+// janelas e resumos dos fluxos de restauro, junção, importação de pastas e de referências
+PATTERNS.unshift(
+  [/^A biblioteca atual será substituída pela cópia “(.+)”\. A biblioteca atual fica guardada numa pasta à parte\. Não feche a aplicação durante o restauro\.$/, (m) => `The current library will be replaced by the backup “${m[1]}”. The current library is kept in a separate folder. Do not close the application during the restore.`],
+  [/^Os documentos da cópia “(.+)” que ainda não existem na sua biblioteca vão ser acrescentados, com as notas, os excertos, os desenhos, os favoritos, as coleções e os prazos\. Nada do que já tem é substituído\.$/, (m) => `The documents in the backup “${m[1]}” that are not yet in your library will be added, with the notes, excerpts, drawings, favourites, collections and deadlines. Nothing you already have is replaced.`],
+  [/^(\d+) (?:referência encontrada|referências encontradas) \((BibTeX|RIS)\)$/, (m) => `${m[1]} ${m[1] === '1' ? 'reference' : 'references'} found (${m[2]})`],
+  [/^(\d+) nova\(s\)(.*)\. Desmarque as que não quer\.$/, (m) => `${m[1]} new${m[2].replace(/, (\d+) que já parece\(m\) existir \(ficam de fora\)/, ', $1 that already seem to exist (left out)').replace(/, (\d+) sem título \(ignorada\(s\)\)/, ', $1 without a title (ignored)')}. Untick the ones you do not want.`],
+  [/^: (\d+) documentos? encontrados? \(([^)]+)\)(?:; (\d+) ficheiros? ignorados? por não (?:ser|serem) PDF, Word ou texto)?\.$/, (m) => `: ${m[1]} ${m[1] === '1' ? 'document' : 'documents'} found (${m[2]})${m[3] ? `; ${m[3]} ${m[3] === '1' ? 'file' : 'files'} ignored because ${m[3] === '1' ? 'it is' : 'they are'} not PDF, Word or text` : ''}.`],
+);
+Object.assign(WORDS, {
+  'Primeiro documento (o mais antigo)': 'First document (the oldest)',
+  'Segundo documento (o mais recente)': 'Second document (the most recent)',
+  'Eliminar termo': 'Delete term',
+});
+PATTERNS.unshift(
+  [/^Será retirado de (\d+) documentos?\. Os documentos não são eliminados\.$/, (m) => `It will be removed from ${m[1]} ${m[1] === '1' ? 'document' : 'documents'}. The documents are not deleted.`],
+  [/^Concluído em ([\d.,]+) s \((.+) → (.+)\)\.$/, (m) => `Finished in ${m[1]} s (${m[2]} → ${m[3]}).`],
+);

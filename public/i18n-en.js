@@ -1286,3 +1286,35 @@ PATTERNS.unshift(
   [/^Será retirado de (\d+) documentos?\. Os documentos não são eliminados\.$/, (m) => `It will be removed from ${m[1]} ${m[1] === '1' ? 'document' : 'documents'}. The documents are not deleted.`],
   [/^Concluído em ([\d.,]+) s \((.+) → (.+)\)\.$/, (m) => `Finished in ${m[1]} s (${m[2]} → ${m[3]}).`],
 );
+// prazos: «(domingo) · audiência · faltam 33 dias · Dissertação» (só o vocabulário da aplicação se traduz; o resto são dados)
+{
+  const DIA = { domingo: 'Sunday', 'segunda-feira': 'Monday', 'terça-feira': 'Tuesday', 'quarta-feira': 'Wednesday', 'quinta-feira': 'Thursday', 'sexta-feira': 'Friday', sábado: 'Saturday' };
+  const KIND = { prazo: 'deadline', 'audiência': 'hearing', caducidade: 'expiry', 'prescrição': 'limitation', 'voltar a ver': 'review again', outro: 'other' };
+  const plural = (n, a, b) => (+n === 1 ? a : b);
+  const quando = (p) => {
+    let m;
+    if ((m = /^(terminou|passou) há (\d+) dias?$/.exec(p))) return `${m[1] === 'passou' ? 'passed' : 'ended'} ${m[2]} ${plural(m[2], 'day', 'days')} ago`;
+    if ((m = /^faltam (\d+) dias?$/.exec(p))) return `${m[1]} ${plural(m[1], 'day', 'days')} left`;
+    return { 'termina hoje': 'ends today', 'termina amanhã': 'ends tomorrow', 'é hoje': 'is today', 'é amanhã': 'is tomorrow', 'concluído': 'done' }[p] || null;
+  };
+  PATTERNS.unshift([/^\(([^()]+)\) · (.+)$/, (m) => {
+    if (!DIA[m[1]]) return null;
+    const partes = m[2].split(' · ').map((p, i) => (i === 0 && KIND[p]) || quando(p) || p);
+    return `(${DIA[m[1]]}) · ${partes.join(' · ')}`;
+  }]);
+}
+PATTERNS.unshift(
+  [/^Audiência: (.+)$/, (m) => `Hearing: ${m[1]}`],
+  [/^(\d+) documentos? sem data não aparecem? aqui\.$/, (m) => `${m[1]} undated ${m[1] === '1' ? 'document does' : 'documents do'} not appear here.`],
+  [/^Citado por (\d+) documentos$/, (m) => `Cited by ${m[1]} documents`],
+  [/^(.+)\. Citado por (\d+) documentos$/, (m) => `${m[1]}. Cited by ${m[2]} documents`],
+  [/^Mostram-se os (\d+) documentos mais ligados, de (\d+)\. Escolha uma coleção para ver menos\.$/, (m) => `Showing the ${m[1]} most connected documents, out of ${m[2]}. Choose a collection to see fewer.`],
+  [/^Perguntar a (.+)$/, (m) => `Ask ${m[1]}`],
+  [/^Remover (.+)$/, (m) => `Remove ${m[1]}`],
+  [/^marcados “(.+)”\. Confirme ou corrija os dados e guarde: a etiqueta é retirada e passa ao seguinte\.$/, (m) => `marked “${m[1]}”. Check or correct the details and save: the tag is removed and you move on to the next one.`],
+);
+Object.assign(WORDS, {
+  '· Audiência:': '· Hearing:', 'de': 'of',
+  'Título (obrigatório)': 'Title (required)', 'Autor(es) ou entidade': 'Author(s) or organisation', 'Descrição ou resumo': 'Description or abstract',
+});
+WORDS['14 mar. 2021'] = '14 Mar 2021';

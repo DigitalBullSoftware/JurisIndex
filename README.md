@@ -19,7 +19,7 @@
 
 It works **only on your computer**: your documents never leave it and are never sent to any online service. No account and no password needed.
 
-> The app is in European Portuguese (it is built for Portuguese lawyers and researchers) and has an English interface you can choose under Accessibility → Language; some screens, such as the help pages, stay in Portuguese. This README and the release notes are provided in English first, then in Portuguese.
+> The app is in European Portuguese (it is built for Portuguese lawyers and researchers) and has a complete English interface (menus, help, tutorial, messages and the files it generates) that you can choose under Accessibility → Language. Your own documents stay in the language they are written in. This README and the release notes are provided in English first, then in Portuguese.
 
 ## What it is for
 
@@ -119,7 +119,7 @@ To build the installer (needs [Inno Setup 6](https://jrsoftware.org/isinfo.php))
 - **First steps:** the home screen shows a short list (add a document, search, organise, create a collection, make a backup, watch the tutorial) that ticks itself off, can be hidden and disappears when complete.
 - **Direct editing in the library table:** correct a document's author, nature or date in place (✎ or double-click; Enter saves, Esc cancels), recorded in the record's history.
 - **Large lists:** very long lists (clauses, decisions) are shown in parts, with "Show more", and the browser only draws what is in view. With 3,000 clauses, the page goes from about 750 ms to about 30 ms to draw.
-- **Keyboard shortcuts:** `g` + letter to navigate, `n` to add, `f` for focused reading and `?` for the list. They do not work while typing and can be switched off under "Acessibilidade e leitura".
+- **Keyboard shortcuts:** `g` + letter to navigate, `n` to add, `f` for focused reading and `?` for the list. They do not work while typing and can be switched off under "Accessibility and reading" (in the Portuguese interface, "Acessibilidade e leitura").
 - **Saved searches with "new":** each saved search shows how many documents were added since you last looked; it opens only those and you can mark the search as seen.
 - **Weekly integrity check** of the library, with a notice on the home screen if there are problems (can be switched off under Manutenção); **export of the whole library** as BibTeX, RIS or `.csv`, where imported references come back out with DOI, volume and pages.
 - **Focused reading:** on a document's page it hides the menu and panels, to read without distractions (Esc to leave).
@@ -139,7 +139,7 @@ To build the installer (needs [Inno Setup 6](https://jrsoftware.org/isinfo.php))
 - **Citations** (NP 405, APA, OSCOLA), a collection's **bibliography** (print, copy or Word) and export of references (CSV, BibTeX, RIS).
 - **Sharing** with a colleague: a `.jurisindex` package (documents, records, notes, excerpts, already-read text) that can be imported into another installation without duplicating.
 - **Move to another computer:** "Restaurar" replaces the library with a backup; "Juntar" adds to the current library only what is missing from a backup (documents, notes, excerpts, drawings, favourites, collections and deadlines), without replacing anything.
-- **Accessibility:** text size up to 220 %, typefaces (Atkinson Hyperlegible, **OpenDyslexic**, Lexend, serif), themes (automatic following Windows, light, dark, cream, **high contrast**), line/letter/word spacing, text width, larger buttons, underlined links, focus highlight, fewer animations and **read aloud**. The preferences also apply to the document preview.
+- **Accessibility:** text size up to 220 %, typefaces (Atkinson Hyperlegible, **OpenDyslexic**, Lexend, serif), themes (automatic following Windows, light, dark, cream, **high contrast**), line/letter/word spacing, text width, larger buttons, underlined links, focus highlight, fewer animations and **read aloud**. The preferences also apply to the document preview. The **language** (Portuguese or English) is chosen in the same place; the choice is remembered and applies to the whole app, including the summaries and hearing preparations it exports.
 - **Data safety:** bin (30 days), duplicates, **automatic incremental backup** to a folder (copies only what is new, keeps 7 versions, verifies), full `.zip` backup, restore, diagnostics with an error log.
 
 ## Data and backups (detail)
@@ -182,6 +182,8 @@ All text in the app, the documentation and the comments is in European Portugues
 **A sua biblioteca jurídica no computador.** Guarde acórdãos, pareceres, artigos, contratos e e-mails num só sítio e encontre qualquer coisa em segundos, mesmo uma frase que esteja dentro de um PDF com 200 páginas.
 
 Funciona **só no seu computador**: os documentos não saem de lá nem vão para nenhum serviço na internet. Não precisa de conta nem de palavra-passe.
+
+> A aplicação está em português de Portugal e tem uma interface completa em inglês (menus, ajuda, tutorial, mensagens e ficheiros que gera), que se escolhe em Acessibilidade → Língua. Os seus documentos ficam na língua em que estão escritos.
 
 ## Para que serve
 
@@ -301,7 +303,7 @@ Para construir o instalador (precisa de [Inno Setup 6](https://jrsoftware.org/is
 - **Citações** (NP 405, APA, OSCOLA), **bibliografia** de uma coleção (imprimir, copiar ou Word) e exportação de referências (CSV, BibTeX, RIS).
 - **Partilha** com um colega: pacote `.jurisindex` (documentos, fichas, notas, excertos, texto já lido) importável noutra instalação, sem duplicar.
 - **Levar para outro computador:** «Restaurar» substitui a biblioteca por uma cópia de segurança; «Juntar» acrescenta à biblioteca atual só o que falta numa cópia (documentos, notas, excertos, desenhos, favoritos, coleções e prazos), sem substituir nada.
-- **Acessibilidade:** tamanho do texto até 220 %, tipos de letra (Atkinson Hyperlegible, **OpenDyslexic**, Lexend, serifa), temas (automático conforme o Windows, claro, escuro, creme, **alto contraste**), espaçamento de linhas/letras/palavras, largura do texto, botões maiores, ligações sublinhadas, realce de foco, menos animações e **leitura em voz alta**. As preferências aplicam-se também à pré-visualização dos documentos.
+- **Acessibilidade:** tamanho do texto até 220 %, tipos de letra (Atkinson Hyperlegible, **OpenDyslexic**, Lexend, serifa), temas (automático conforme o Windows, claro, escuro, creme, **alto contraste**), espaçamento de linhas/letras/palavras, largura do texto, botões maiores, ligações sublinhadas, realce de foco, menos animações e **leitura em voz alta**. As preferências aplicam-se também à pré-visualização dos documentos. A **língua** (português ou inglês) escolhe-se no mesmo sítio; a escolha fica guardada e vale para toda a aplicação, incluindo os resumos e as preparações de audiência que exporta.
 - **Segurança dos dados:** lixeira (30 dias), duplicados, **cópia automática incremental** para uma pasta (só copia o novo, guarda 7 versões, verifica), cópia completa em `.zip`, restauro, diagnóstico com registo de erros.
 
 ## Dados e cópias de segurança (detalhe)

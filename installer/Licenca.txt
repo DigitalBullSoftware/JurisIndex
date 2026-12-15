@@ -16,7 +16,7 @@ RESUMO (não substitui o texto oficial, que está em inglês mais abaixo e é o 
 TEXTO OFICIAL DA LICENÇA (em inglês)
 ------------------------------------------------------------------------
 
-Required Notice: Copyright (c) 2026 JurisIndex (https://github.com/putridpunk/JurisIndex)
+Required Notice: Copyright (c) 2026 JurisIndex (https://github.com/DigitalBullSoftware/JurisIndex)
 
 # PolyForm Noncommercial License 1.0.0
 

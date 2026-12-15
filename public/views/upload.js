@@ -344,13 +344,21 @@ export default async function uploadView() {
     let box = $('#alerts');
     if (!box) { box = document.createElement('div'); box.id = 'alerts'; $('#review').append(box); }
     box.innerHTML = list || (total ? '<p class="muted">Nada de especial a rever: não há ficheiros repetidos nem avisos. Confirme os dados de cada ficheiro no passo 3.</p>' : '');
+    const recusados = $$('#queue [data-recusado]').length; // ficheiros que o servidor não aceitou (vazios, corrompidos, formato desconhecido)
     if (arrived && total) { $('#step1').open = false; $('#step2').open = withAlerts > 0; $('#step3').open = true; }
+    else if (arrived && recusados) {
+      // sem nenhum ficheiro válido, o passo 3 ficava fechado e o erro não se via: abre-o e leva a pessoa até ele
+      $('#info3').textContent = plural(recusados, 'ficheiro não adicionado', 'ficheiros não adicionados');
+      $('#step3').open = true;
+      $('#step3').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
   }
   const BASICS = [['title', 'Título'], ['author', 'Autor(es)'], ['date', 'Data'], ['nature', 'Natureza']];
   function addCard(u, f) {
     const el = document.createElement('section');
     el.className = 'card up-card';
     if (u.error) {
+      el.dataset.recusado = '1';
       el.innerHTML = `<div class="up-head"><h3>${esc(u.fileName)}</h3><span class="status error">Não adicionado</span></div><div class="notice err">${esc(u.error)}</div><button class="btn" data-x>Dispensar</button>`;
       $('[data-x]', el).onclick = () => el.remove();
       $('#queue').append(el);

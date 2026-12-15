@@ -1288,3 +1288,17 @@ test('interface: em inglês a página de ajuda mostra as perguntas e os atalhos 
   assert.deepEqual(erros, []);
   await c.close();
 });
+
+test('interface: em inglês o erro de um ficheiro vazio aparece em inglês no cartão de carregamento', { skip, timeout: 60000 }, async () => {
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'pt-PT' });
+  await c.addInitScript(() => { try { localStorage.setItem('jurisindex.lang', 'en'); } catch { /* quadros isolados não têm armazenamento */ } });
+  const page = await c.newPage();
+  await page.goto(`${base}/#/upload`);
+  await page.waitForSelector('#pick', { state: 'attached' });
+  await page.setInputFiles('#pick', { name: 'vazio.txt', mimeType: 'text/plain', buffer: Buffer.alloc(0) });
+  // um ficheiro recusado (aqui, vazio) tem de ficar à vista: antes o passo 3 ficava fechado e a pessoa não via nada
+  await page.waitForSelector('.up-card .notice.err', { state: 'visible', timeout: 15000 });
+  assert.ok(await page.locator('#step3').evaluate((d) => d.open), 'o passo 3 devia abrir-se');
+  assert.match(await page.locator('.up-card').first().innerText(), /Not added[\s\S]*The file is empty\./);
+  await c.close();
+});

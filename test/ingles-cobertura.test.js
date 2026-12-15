@@ -36,3 +36,17 @@ test('inglês: todos os avisos e janelas de confirmação do código têm tradu�
   }
   assert.deepEqual(sem, [], 'avisos sem tradução para inglês:\n' + sem.join('\n'));
 });
+
+test('inglês: as mensagens de erro do servidor têm tradução', () => {
+  const src = path.join(raiz, '..', 'src');
+  const sem = [];
+  for (const f of fs.readdirSync(src).filter((x) => x.endsWith('.js'))) {
+    const texto = fs.readFileSync(path.join(src, f), 'utf8');
+    for (const m of texto.matchAll(/(?:httpErr\(\d+,\s*|new (?:Error|FileError)\(|error:\s*)(['`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+      const t = m[2].replace(/\\\\/g, '\\').replace(/\$\{[^}]*\}/g, '1').replace(/\\'/g, "'");
+      if (!/\p{L}/u.test(t) || t.length < 6 || /[:\s]$/.test(t) || /^[A-Za-z_ ]+$/.test(t)) continue; // textos só em inglês ou dinâmicos
+      if (!traduzido(t)) sem.push(`${f}: ${t}`);
+    }
+  }
+  assert.deepEqual(sem, [], 'erros do servidor sem tradução para inglês:\n' + sem.join('\n'));
+});

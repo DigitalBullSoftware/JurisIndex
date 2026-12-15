@@ -6,7 +6,8 @@ import { importPath } from './ingest.js';
 import { TYPES } from './extract.js';
 
 const SUPPORTED = new RegExp(`\\.(${Object.keys(TYPES).join('|')})$`, 'i');
-const STABLE_MS = 10_000; // só importa ficheiros que já não estão a ser escritos
+const STABLE_MS = Number(process.env.JURIS_WATCH_STABLE_MS) || 10_000; // só importa ficheiros que já não estão a ser escritos (os testes encurtam-no)
+const TICK_MS = Math.min(5_000, STABLE_MS);
 const DEFAULTS = { enabled: false, folder: '', folderCategory: true, tag: 'Por rever', ocr: true };
 let busy = false;
 let lastRun = null;
@@ -60,7 +61,8 @@ const upsertSql = `INSERT INTO watch_seen (path, size, mtime, status, doc_id, no
 /** Importa um ficheiro se for novo/alterado e estiver estável. Devolve o estado ou null se não era preciso fazer nada. */
 async function processFile(file, cfg) {
   const st = await fsp.stat(file).catch(() => null);
-  if (!st || !st.isFile() || Date.now() - st.mtimeMs < STABLE_MS) return null;
+  if (!st || !st.isFile()) return null;
+  if (Date.now() - st.mtimeMs < STABLE_MS) { pending.set(file, st.mtimeMs); return null; }
   const mtime = Math.floor(st.mtimeMs);
   const seen = store.db.prepare('SELECT size, mtime FROM watch_seen WHERE path = ?').get(file);
   if (seen && seen.size === st.size && seen.mtime === mtime) return null;
@@ -126,19 +128,28 @@ function restart() {
   stop();
   const cfg = getWatchConfig();
   if (!cfg.enabled || !cfg.folder) return;
+  let lost = false; // o sistema deixou de enviar eventos (p. ex. a pasta foi apagada)
+  let present = true;
   try {
     // reage às alterações do sistema (em vez de percorrer a pasta de 30 em 30 segundos)
     watcher = fs.watch(cfg.folder, { recursive: true, persistent: false }, (_evt, name) => {
       if (!name || !SUPPORTED.test(name) || /(^|[\\/])(\.|~\$)/.test(name)) return;
       pending.set(path.join(cfg.folder, name), Date.now());
     });
-    watcher.on('error', () => { watcher = null; });
+    watcher.on('error', () => { watcher = null; lost = true; });
   } catch { watcher = null; }
-  timers.push(setInterval(() => drain().catch((e) => console.error('Pasta vigiada:', e.message)), 5_000).unref());
+  timers.push(setInterval(() => drain().catch((e) => console.error('Pasta vigiada:', e.message)), TICK_MS).unref());
   // rede de segurança: uma verificação completa de vez em quando (e se o sistema não enviar eventos)
   const full = () => scanOnce().catch((e) => console.error('Pasta vigiada:', e.message));
   timers.push(setInterval(full, watcher ? 15 * 60_000 : 60_000).unref());
-  setTimeout(full, 5_000).unref();
+  setTimeout(full, TICK_MS).unref();
+  // a pasta pode desaparecer (disco externo retirado, rede em baixo) e voltar: quando voltar, refaz a vigilância e verifica tudo
+  timers.push(setInterval(async () => {
+    const ok = !!(await fsp.stat(cfg.folder).catch(() => null))?.isDirectory();
+    const voltou = ok && (!present || lost);
+    present = ok;
+    if (voltou) restart();
+  }, TICK_MS * 4).unref());
 }
 
 export function watchStatus() {

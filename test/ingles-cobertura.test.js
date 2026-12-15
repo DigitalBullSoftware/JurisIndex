@@ -48,6 +48,21 @@ test('inglês: as mensagens de erro do servidor têm tradução', () => {
       if (!traduzido(t)) sem.push(`${f}: ${t}`);
     }
   }
+  // varrimento geral: qualquer frase em português escrita no servidor tem de ter tradução, exceto as que são conteúdo (documentos gerados, instruções ao modelo, registos)
+  const GERADOS = /^(prep|summary|excerpts-export)\.js$/;
+  const CONTEUDO = /^(UPDATE|SELECT|INSERT|DELETE)\b|^(Indica a página|Pergunta:|Evita|Resume|Responde)|^(Sem atividade|Importado de um pacote|Referências importadas|Não foi possível abrir o instalador)/;
+  for (const f of fs.readdirSync(src).filter((x) => x.endsWith('.js') && !GERADOS.test(x))) {
+    fs.readFileSync(path.join(src, f), 'utf8').split('\n').forEach((l, i) => {
+      const code = l.replace(/\s\/\/.*$/, '');
+      if (/^\s*(\/\/|\*|\/\*)/.test(code)) return;
+      for (const m of code.matchAll(/(['`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+        const t = m[2].replace(/\\\\/g, '\\').replace(/\\'/g, "'").replace(/\$\{[^}]*\}/g, '1');
+        if (t.length < 14 || !t.includes(' ') || !/[.!?]$/.test(t) || !/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(t) || CONTEUDO.test(t)) continue;
+        if (/\b(the|and|for|with|from)\b/i.test(t) && !/[ãõçáéíóú]/.test(t)) continue;
+        if (!traduzido(t) && !sem.includes(`${f}: ${t}`)) sem.push(`${f}:${i + 1}: ${t}`);
+      }
+    });
+  }
   // erros do sistema de ficheiros (util.js) e da base de dados
   const util = fs.readFileSync(path.join(src, 'util.js'), 'utf8');
   const bloco = util.slice(util.indexOf('const FS_ERRORS'), util.indexOf('/** Aplica'));

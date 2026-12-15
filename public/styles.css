@@ -945,3 +945,6 @@ html[data-theme='contrast'] .menu-esq nav a.active .ico { stroke: #000; }
 .lib.wide-table { grid-template-columns: minmax(0, 1fr); }
 .lib.wide-table .filters { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 14px; align-items: end; }
 .lib.wide-table .filters > h2, .lib.wide-table .filters > .btn { grid-column: 1 / -1; }
+
+/* janelas muito estreitas: os botões com texto longo (sobretudo em inglês) quebram em vez de sair do ecrã */
+@media (max-width: 480px) { .btn { white-space: normal; max-width: 100%; text-align: center; } }

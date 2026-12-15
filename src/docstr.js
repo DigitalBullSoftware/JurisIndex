@@ -68,6 +68,8 @@ const EN = {
 export function strings(lang = 'pt') {
   const x = lang === 'en' ? EN : PT;
   const voc = (s) => (lang === 'en' ? (EN.voc[s] ?? s) : s);
+  const MES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const date = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); if (!m) return d || ''; return lang === 'en' ? `${+m[3]} ${MES[+m[2] - 1]} ${m[1]}` : `${m[3]}/${m[2]}/${m[1]}`; };
   const vocs = (t) => String(t ?? '').split(' · ').map(voc).join(' · ');
-  return { ...x, lang, voc, vocs };
+  return { ...x, lang, voc, vocs, date };
 }

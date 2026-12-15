@@ -1,7 +1,6 @@
 /** Excertos guardados, separados por categoria, num ficheiro Word: um rascunho de peça com as passagens e a citação já formatada. */
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, Footer, PageNumber } from 'docx';
 import { cite, STYLES } from '../public/cite.js';
-import { pt } from './summary.js';
 import { strings } from './docstr.js';
 
 export const CATS = { amarelo: 'Factos', verde: 'Direito', azul: 'Citações', rosa: 'A contestar' };
@@ -33,7 +32,7 @@ export async function excerptsDocx(list, { style = 'np405', title, byCategory = 
   const groups = byCategory ? groupExcerpts(list) : [['', list]];
   const kids = [
     new Paragraph({ children: [new TextRun({ text: title, font: 'Calibri', bold: true, size: 44, color: '22324D' })], spacing: { after: 80 } }),
-    para(run(S.excerptsSub(list.length, STYLES[style], pt(today)), { size: 20, color: '555555' }), { after: 200 }),
+    para(run(S.excerptsSub(list.length, STYLES[style], S.date(today)), { size: 20, color: '555555' }), { after: 200 }),
   ];
   let n = 0;
   for (const [c, xs] of groups) {
@@ -68,7 +67,7 @@ export async function documentNotesDocx(doc, anns, paragraphs, { style = 'np405'
   const kids = [
     new Paragraph({ children: [new TextRun({ text: S.notesAndExcerpts, font: 'Calibri', bold: true, size: 40, color: '22324D' })], spacing: { after: 60 } }),
     para(run(cite(asDoc(doc), style, lang), { size: 22 }), { after: 60 }),
-    para(run(S.notesSub(items.length, STYLES[style], pt(today)), { size: 20, color: '555555' }), { after: 220 }),
+    para(run(S.notesSub(items.length, STYLES[style], S.date(today)), { size: 20, color: '555555' }), { after: 220 }),
   ];
   for (const a of items) {
     const cat = a.kind === 'excerpt' ? S.catsPlural[a.color || 'amarelo'] : S.note;

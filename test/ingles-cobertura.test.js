@@ -10,12 +10,19 @@ const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'publ
 const ficheiros = [...fs.readdirSync(raiz).filter((f) => f.endsWith('.js')).map((f) => path.join(raiz, f)), ...fs.readdirSync(path.join(raiz, 'views')).map((f) => path.join(raiz, 'views', f))];
 const IGNORAR = /i18n|tutorial-en|help-en|shortcuts/;
 
-const traduzido = (t) => {
-  if (WORDS[t] !== undefined) return true;
-  for (const [re, fn] of PATTERNS) { const m = re.exec(t); if (m) { try { if (fn(m, (x) => x)) return true; } catch { return true; } } }
+// tradução como a faz a interface (public/i18n.js): texto exato, padrões e, por fim, as substituições em linha
+const traduz = (t) => {
+  if (WORDS[t] !== undefined) return WORDS[t];
+  for (const [re, fn] of PATTERNS) { const m = re.exec(t); if (m) { try { const r = fn(m, traduz); if (r) return r; } catch { /* ignora */ } } }
   let r = t;
   for (const [re, to] of INLINE) r = r.replace(re, to);
-  return r !== t;
+  return r;
+};
+// sobras de português num texto «traduzido» (os nomes entre aspas, de documentos ou de diplomas, não contam)
+const SOBRAS = /[ãõçáàâéêíóôú]|\b(de|da|dos|das|para|não|uma?|com|por|ou|mais|sem|pode|ainda|já|aqui|todos|todas|está|são|foi|os|em|que|definitivamente)\b/i;
+const traduzido = (t) => {
+  const r = traduz(t);
+  return r !== t && !SOBRAS.test(r.replace(/«[^»]*»|“[^”]*”|‘[^’]*’|Diário da República|Questão, Decisão, Fundamento|Língua \/ Language/g, ''));
 };
 
 test('inglês: todos os avisos e janelas de confirmação do código têm tradução', () => {
@@ -74,7 +81,7 @@ test('inglês: as mensagens de erro do servidor têm tradução', () => {
 });
 
 // nomes próprios, siglas e formatos que ficam iguais nas duas línguas
-const NAO_TRADUZ = /^(Use English|Continuar em português|English|Português|Enter|Ollama|RIS\b|BibTeX|Word \(DOCX\)|CSV|PDF|OCR|DOI|ECLI|URL|JurisIndex|Word|Excel|Zotero|https?:)/;
+const NAO_TRADUZ = /^(Língua \/ Language|Use English|Continuar em português|English|Português|Enter|Ollama|RIS\b|BibTeX|Word \(DOCX\)|CSV|PDF|OCR|DOI|ECLI|URL|JurisIndex|Word|Excel|Zotero|https?:)/;
 
 test('inglês: os textos fixos das páginas (todos os botões, dicas e mensagens de estado, tenham ou não acentos) têm tradução', () => {
   const sem = [];

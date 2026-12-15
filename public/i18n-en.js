@@ -1232,3 +1232,6 @@ Object.assign(WORDS, {
   'Iniciar OCR': 'Start OCR', 'Aplicar': 'Apply', 'Restaurar cópia': 'Restore backup',
 });
 WORDS['Criar pacote'] = 'Create package';
+Object.assign(WORDS, {
+  'Editar cláusula': 'Edit clause', 'Editar coleção': 'Edit collection', 'Selecionar todas': 'Select all', 'Eliminar de vez': 'Delete for good',
+});

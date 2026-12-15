@@ -29,7 +29,7 @@ export function buildSummary(collectionId, { notes = false } = {}) {
   return { collection: col, generatedAt: new Date().toISOString().slice(0, 10), docs, undated: docs.filter((d) => !d.date).length, deadlines, excerpts, notes: privateNotes, includeNotes: notes, cited, timeline };
 }
 
-const meta = (d, S) => [d.nature && S.voc(d.nature), d.author, d.date && pt(d.date), d.tribunal, d.relator && `${S.judge} ${d.relator}`, d.source].filter(Boolean).join(' · ');
+const meta = (d, S) => [d.nature && S.voc(d.nature), d.author, d.date && S.date(d.date), d.tribunal, d.relator && `${S.judge} ${d.relator}`, d.source].filter(Boolean).join(' · ');
 
 /* ---------- PDF ---------- */
 export function summaryPdf(s, lang = 'pt') {
@@ -45,7 +45,7 @@ export function summaryPdf(s, lang = 'pt') {
     doc.font('Helvetica-Bold').fontSize(22).fillColor('#22324d').text(s.collection.name);
     if (s.collection.description) para(s.collection.description, { size: 11, color: '#333' });
     doc.moveDown(0.4);
-    para(S.summaryOf(pt(s.generatedAt), s.docs.length, s.deadlines.length), { color: '#555', size: 10 });
+    para(S.summaryOf(S.date(s.generatedAt), s.docs.length, s.deadlines.length), { color: '#555', size: 10 });
 
     h1(S.documents);
     if (!s.docs.length) none(S.noDocs);
@@ -53,12 +53,12 @@ export function summaryPdf(s, lang = 'pt') {
 
     h1(S.timeline);
     if (!s.timeline.length) none(S.noDated);
-    for (const t of s.timeline) para(`${pt(t.date)}  ·  ${S.voc(t.kind)}: ${t.title}${t.detail ? ` (${S.vocs(t.detail)})` : ''}`);
+    for (const t of s.timeline) para(`${S.date(t.date)}  ·  ${S.voc(t.kind)}: ${t.title}${t.detail ? ` (${S.vocs(t.detail)})` : ''}`);
     if (s.undated) para(S.undated(s.undated), { italic: true, color: '#555', size: 9.5 });
 
     h1(S.deadlines);
     if (!s.deadlines.length) none(S.noDeadlines);
-    for (const d of s.deadlines) para(`${pt(d.date)}  ·  ${d.title} (${S.voc(d.kind)}) — ${d.done ? S.done : S.pending}${d.docTitle ? ` · ${d.docTitle}` : ''}${d.note ? ` · ${d.note}` : ''}`);
+    for (const d of s.deadlines) para(`${S.date(d.date)}  ·  ${d.title} (${S.voc(d.kind)}) — ${d.done ? S.done : S.pending}${d.docTitle ? ` · ${d.docTitle}` : ''}${d.note ? ` · ${d.note}` : ''}`);
 
     h1(S.excerpts);
     if (!s.excerpts.length) none(S.noExcerpts);
@@ -100,7 +100,7 @@ export async function summaryDocx(s, lang = 'pt') {
   const kids = [
     new Paragraph({ children: [new TextRun({ text: s.collection.name, font: 'Calibri', bold: true, size: 44, color: '22324D' })], spacing: { after: 80 } }),
     ...(s.collection.description ? [p(s.collection.description, { size: 24 })] : []),
-    p(S.summaryOf(pt(s.generatedAt), s.docs.length, s.deadlines.length), { color: '555555', size: 20 }),
+    p(S.summaryOf(S.date(s.generatedAt), s.docs.length, s.deadlines.length), { color: '555555', size: 20 }),
     h(S.documents),
     ...(s.docs.length ? [new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
@@ -108,10 +108,10 @@ export async function summaryDocx(s, lang = 'pt') {
         ...s.docs.map((d, i) => new TableRow({ children: [cell(String(i + 1), 6), cell(d.title, 44), cell(meta(d, S), 50)] }))],
     })] : [p(S.noDocs, { italics: true })]),
     h(S.timeline),
-    ...(s.timeline.length ? s.timeline.map((t) => p(`${pt(t.date)}  ·  ${S.voc(t.kind)}: ${t.title}${t.detail ? ` (${S.vocs(t.detail)})` : ''}`)) : [p(S.noDated, { italics: true })]),
+    ...(s.timeline.length ? s.timeline.map((t) => p(`${S.date(t.date)}  ·  ${S.voc(t.kind)}: ${t.title}${t.detail ? ` (${S.vocs(t.detail)})` : ''}`)) : [p(S.noDated, { italics: true })]),
     ...(s.undated ? [p(S.undated(s.undated), { italics: true, color: '555555', size: 20 })] : []),
     h(S.deadlines),
-    ...(s.deadlines.length ? s.deadlines.map((d) => p(`${pt(d.date)}  ·  ${d.title} (${S.voc(d.kind)}) — ${d.done ? S.done : S.pending}${d.docTitle ? ` · ${d.docTitle}` : ''}${d.note ? ` · ${d.note}` : ''}`)) : [p(S.noDeadlines, { italics: true })]),
+    ...(s.deadlines.length ? s.deadlines.map((d) => p(`${S.date(d.date)}  ·  ${d.title} (${S.voc(d.kind)}) — ${d.done ? S.done : S.pending}${d.docTitle ? ` · ${d.docTitle}` : ''}${d.note ? ` · ${d.note}` : ''}`)) : [p(S.noDeadlines, { italics: true })]),
     h(S.excerpts),
     ...(s.excerpts.length ? s.excerpts.flatMap((e) => [p(`«${e.quote}»`, { italics: true, after: 40 }), p(`${e.doc}${e.page ? `, ${S.page(e.page)}` : ''}${e.note ? ` — ${e.note}` : ''}`, { size: 20, color: '444444', indent: 280, after: 160 })]) : [p(S.noExcerpts, { italics: true })]),
     ...(s.includeNotes ? [h(S.privateNotes), ...(s.notes.length ? s.notes.map((n) => p(`${n.doc}${n.page ? `, ${S.page(n.page)}` : ''}: ${n.text}`)) : [p(S.noNotes, { italics: true })])] : []),

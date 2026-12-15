@@ -2,7 +2,7 @@
 import PDFDocument from 'pdfkit';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, Footer, PageNumber } from 'docx';
 import * as store from './db.js';
-import { buildSummary, pt } from './summary.js';
+import { buildSummary } from './summary.js';
 import { strings } from './docstr.js';
 
 export const CATS = { amarelo: 'Facto', verde: 'Direito', azul: 'Citação', rosa: 'A contestar' };
@@ -24,9 +24,9 @@ export function buildPrep(id, { notes = false, cats } = {}) {
     decisions: store.listDecisions({ collection: id }),
   };
 }
-const dline = (d, today, S) => `${pt(d.date)}  ·  ${d.title} (${S.voc(d.kind)}${d.docTitle ? ` · ${d.docTitle}` : ''})${d.date < today ? S.overdue : ''}`;
-const tline = (t, S) => `${pt(t.date)}  ·  ${S.voc(t.kind)}: ${t.title}${t.detail ? ` (${S.vocs(t.detail)})` : ''}`;
-const dmeta = (d, S) => [d.nature && S.voc(d.nature), d.tribunal, d.date && pt(d.date)].filter(Boolean).join(' · ');
+const dline = (d, today, S) => `${S.date(d.date)}  ·  ${d.title} (${S.voc(d.kind)}${d.docTitle ? ` · ${d.docTitle}` : ''})${d.date < today ? S.overdue : ''}`;
+const tline = (t, S) => `${S.date(t.date)}  ·  ${S.voc(t.kind)}: ${t.title}${t.detail ? ` (${S.vocs(t.detail)})` : ''}`;
+const dmeta = (d, S) => [d.nature && S.voc(d.nature), d.tribunal, d.date && S.date(d.date)].filter(Boolean).join(' · ');
 const byCat = (p) => Object.keys(CATS).filter((c) => p.cats.includes(c)).map((c) => [c, p.excerpts.filter((e) => e.color === c)]).filter(([, xs]) => xs.length);
 
 export function prepPdf(p, lang = 'pt') {
@@ -41,7 +41,7 @@ export function prepPdf(p, lang = 'pt') {
 
     doc.font('Helvetica-Bold').fontSize(22).fillColor('#22324d').text(`${S.hearing}: ${p.collection.name}`);
     if (p.collection.description) para(p.collection.description, { size: 11, color: '#333' });
-    para(S.preparedOn(pt(p.today), p.docs.length), { color: '#555', size: 10 });
+    para(S.preparedOn(S.date(p.today), p.docs.length), { color: '#555', size: 10 });
 
     h1(S.openDeadlines);
     if (!p.open.length) none(S.noOpen);
@@ -71,7 +71,7 @@ export function prepPdf(p, lang = 'pt') {
     if (p.decisions.length) {
       h1(S.decisions);
       for (const d of p.decisions) {
-        para(`${d.title}${d.tribunal ? ` · ${d.tribunal}` : ''}${d.date ? ` · ${pt(d.date)}` : ''}`, { bold: true });
+        para(`${d.title}${d.tribunal ? ` · ${d.tribunal}` : ''}${d.date ? ` · ${S.date(d.date)}` : ''}`, { bold: true });
         para(`${d.outcome ? S.voc(d.outcome) + '. ' : ''}${d.question || ''}`, { size: 10, opts: { indent: 14 } });
         doc.moveDown(0.2);
       }
@@ -99,7 +99,7 @@ export async function prepDocx(p, lang = 'pt') {
   const kids = [
     new Paragraph({ children: [new TextRun({ text: `${S.hearing}: ${p.collection.name}`, font: 'Calibri', bold: true, size: 44, color: '22324D' })], spacing: { after: 80 } }),
     ...(p.collection.description ? [para(p.collection.description, { size: 24 })] : []),
-    para(S.preparedOn(pt(p.today), p.docs.length), { color: '555555', size: 20 }),
+    para(S.preparedOn(S.date(p.today), p.docs.length), { color: '555555', size: 20 }),
     head(S.openDeadlines),
     ...(p.open.length ? p.open.map((d) => para(dline(d, p.today, S), { bold: d.date < p.today, color: d.date < p.today ? '9B1C1C' : undefined })) : [none(S.noOpen)]),
     head(S.caseTimeline),
@@ -110,7 +110,7 @@ export async function prepDocx(p, lang = 'pt') {
     head(S.marked),
     ...(byCat(p).length ? byCat(p).flatMap(([c, xs]) => [para(S.cats[c], { bold: true, color: CAT_RGB[c].toUpperCase(), size: 24, after: 60 }),
       ...xs.flatMap((e) => [para(`«${e.quote}»`, { italics: true, after: 40, indent: 140 }), para(`${e.doc}${e.page ? `, ${S.page(e.page)}` : ''}${e.note ? ` — ${e.note}` : ''}`, { size: 20, color: '444444', indent: 280, after: 160 })])]) : [none(S.noMarked)]),
-    ...(p.decisions.length ? [head(S.decisions), ...p.decisions.flatMap((d) => [para(`${d.title}${d.tribunal ? ` · ${d.tribunal}` : ''}${d.date ? ` · ${pt(d.date)}` : ''}`, { bold: true, after: 20 }), para(`${d.outcome ? S.voc(d.outcome) + '. ' : ''}${d.question || ''}`, { size: 20, indent: 280 })])] : []),
+    ...(p.decisions.length ? [head(S.decisions), ...p.decisions.flatMap((d) => [para(`${d.title}${d.tribunal ? ` · ${d.tribunal}` : ''}${d.date ? ` · ${S.date(d.date)}` : ''}`, { bold: true, after: 20 }), para(`${d.outcome ? S.voc(d.outcome) + '. ' : ''}${d.question || ''}`, { size: 20, indent: 280 })])] : []),
     ...(p.cited.length ? [head(S.topProvisions), para(p.cited.slice(0, 12).map((c) => `${c.label} (${c.n})`).join(' · '))] : []),
     ...(p.includeNotes ? [head(S.privateNotes), ...(p.notes.length ? p.notes.map((n) => para(`${n.doc}${n.page ? `, ${S.page(n.page)}` : ''}: ${n.text}`)) : [none(S.noNotes)])] : []),
     para(S.prepNote, { italics: true, color: '555555', size: 18, after: 0 }),

@@ -78,6 +78,8 @@ test('resumo de um processo: PDF e Word com documentos, prazos e excertos; notas
   const xmlEn = await (await JSZip.loadAsync(Buffer.from(await en.arrayBuffer()))).file('word/document.xml').async('string');
   for (const t2 of ['Documents', 'Timeline', 'Deadlines', 'Processo 1234', 'Contestação do réu']) assert.ok(xmlEn.includes(t2), 'falta no Word em inglês: ' + t2);
   assert.ok(!xmlEn.includes('Cronologia') && !xmlEn.includes('por cumprir'));
+  assert.ok(xmlEn.includes('10 Apr 2030') && !xmlEn.includes('10/04/2030'), 'as datas saem à inglesa');
+  assert.ok(xml.includes('10/04/2030'), 'em português continuam em dia/mês/ano');
   assert.equal((await j('/api/collections/99999/summary')).status, 404);
 });
 

@@ -139,7 +139,10 @@ export async function getSettings(force) {
 }
 
 /* ---------- etiquetas com cor (o texto da etiqueta está sempre visível: a cor é só um reforço) ---------- */
-export const TAG_COLORS = { azul: 'Azul', verde: 'Verde', vermelho: 'Vermelho', laranja: 'Laranja', roxo: 'Roxo', cinza: 'Cinzento', castanho: 'Castanho', rosa: 'Rosa' };
+// os nomes das cores traduzem-se aqui (e não no dicionário) para não alterar nomes de pessoas ou de documentos como «Rosa» ou «Verde»
+export const TAG_COLORS = getLang() === 'en'
+  ? { azul: 'Blue', verde: 'Green', vermelho: 'Red', laranja: 'Orange', roxo: 'Purple', cinza: 'Grey', castanho: 'Brown', rosa: 'Pink' }
+  : { azul: 'Azul', verde: 'Verde', vermelho: 'Vermelho', laranja: 'Laranja', roxo: 'Roxo', cinza: 'Cinzento', castanho: 'Castanho', rosa: 'Rosa' };
 let tagColors = {};
 export const tagKey = (t) => norm(t).replace(/\s+/g, ' ').trim();
 export const tagColorOf = (t) => tagColors[tagKey(t)] || '';

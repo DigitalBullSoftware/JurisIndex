@@ -73,7 +73,10 @@ test('inglês: as mensagens de erro do servidor têm tradução', () => {
   assert.deepEqual(sem, [], 'erros do servidor sem tradução para inglês:\n' + sem.join('\n'));
 });
 
-test('inglês: os textos fixos das páginas (botões, dicas, mensagens de estado) têm tradução', () => {
+// nomes próprios, siglas e formatos que ficam iguais nas duas línguas
+const NAO_TRADUZ = /^(English|Português|Enter|Ollama|RIS\b|BibTeX|Word \(DOCX\)|CSV|PDF|OCR|DOI|ECLI|URL|JurisIndex|Word|Excel|Zotero|https?:)/;
+
+test('inglês: os textos fixos das páginas (todos os botões, dicas e mensagens de estado, tenham ou não acentos) têm tradução', () => {
   const sem = [];
   for (const f of ficheiros) {
     if (/i18n|tutorial|help|shortcuts/.test(path.basename(f))) continue;
@@ -83,8 +86,8 @@ test('inglês: os textos fixos das páginas (botões, dicas, mensagens de estado
     for (const m of src.matchAll(/\b(?:title|placeholder|aria-label|alt)="([^"${}]{4,})"/g)) cands.push(m[1]);
     for (const c of cands) {
       const t = c.replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
-      if (t.length < 4 || !/\p{L}/u.test(t) || /'\s*[+:]|\\/.test(t)) continue; // pedaços de código e caminhos de exemplo
-      if (!/[ãõçáéíóúâêôà]|\b(não|para|com|uma|que|dos|das|está|ainda|todos|sem|mais|este|esta|pasta|ficheiros?|documentos?)\b/i.test(t)) continue;
+      if (t.length < 3 || !/\p{L}/u.test(t) || /'\s*[+:]|\\|[=|;{}\[\]^]|\?\?| \? |\.\w+\(|\w\.\w|'$|\($/.test(t)) continue; // pedaços de código e caminhos de exemplo
+      if (NAO_TRADUZ.test(t)) continue;
       if (!traduzido(t)) sem.push(`${path.basename(f)}: ${t}`);
     }
   }

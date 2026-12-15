@@ -1,12 +1,13 @@
 import { view, $, esc, qs, plural, api, toast, download, loading, go } from '../core.js';
 import { STYLES } from '../cite.js';
+import { getLang } from '../i18n.js';
 import { currentStyle, rememberStyle } from './excerpts.js';
 
 /** Bibliografia de uma coleção ou de uma seleção: lista alfabética no estilo escolhido, para imprimir, copiar ou levar para o Word. */
 export default async function bibliography({ params, live }) {
   const style = STYLES[params.style] ? params.style : currentStyle();
-  const heading = params.heading || (params.collection ? 'Bibliografia da coleção' : 'Bibliografia');
-  const query = { style, heading, ...(params.collection ? { collection: params.collection } : {}), ...(params.ids ? { ids: params.ids } : {}) };
+  const heading = params.heading || (getLang() === 'en' ? (params.collection ? 'Collection bibliography' : 'Bibliography') : (params.collection ? 'Bibliografia da coleção' : 'Bibliografia'));
+  const query = { style, heading, lang: getLang(), ...(params.collection ? { collection: params.collection } : {}), ...(params.ids ? { ids: params.ids } : {}) };
   loading();
   let data;
   try {

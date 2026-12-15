@@ -1210,3 +1210,25 @@ Object.assign(WORDS, {
   'Importação interrompida.': 'Import interrupted.',
   'Importação concluída.': 'Import finished.',
 });
+Object.assign(WORDS, {
+  'Desfazer': 'Undo', 'Menos': 'Less', 'Juntar': 'Merge',
+  'Eliminar definitivamente': 'Delete permanently', 'Eliminar definitivamente?': 'Delete permanently?',
+});
+PATTERNS.unshift([/^(\d+) novos?$/, (m) => `${m[1]} new`]);
+// rótulos de botões e da paleta de comandos passados como argumentos
+Object.assign(WORDS, {
+  'Exportar': 'Export', 'Adicionar': 'Add', 'Escolher': 'Choose', 'Guardar prazo': 'Save deadline',
+  'Abrir a pesquisa de acórdãos do Tribunal Constitucional': 'Open the Constitutional Court judgment search',
+  'Abrir a pesquisa do Tribunal de Justiça da UE': 'Open the EU Court of Justice search',
+  'Abrir a base HUDOC (TEDH)': 'Open the HUDOC database (ECtHR)',
+  'Abrir a pesquisa do Tribunal de Contas': 'Open the Court of Auditors search',
+  'Ver no EUR-Lex (texto e versão consolidada)': 'View on EUR-Lex (text and consolidated version)',
+  'Procurar esta decisão (ECLI)': 'Look up this decision (ECLI)',
+  'Ação': 'Action', 'Calendário de prazos': 'Deadline calendar', 'Nova cláusula ou modelo': 'New clause or template',
+  'Fazer cópia de segurança': 'Make a backup',
+  'Exportar referências (BibTeX)': 'Export references (BibTeX)', 'Exportar referências (RIS)': 'Export references (RIS)',
+  'Exportar referências (folha de cálculo)': 'Export references (spreadsheet)', 'Repetir o tutorial': 'Repeat the tutorial',
+  'Pesquisa': 'Search', 'Guardar cláusula': 'Save clause', 'Criar resumo': 'Create summary', 'Guardar realce': 'Save highlight',
+  'Iniciar OCR': 'Start OCR', 'Aplicar': 'Apply', 'Restaurar cópia': 'Restore backup',
+});
+WORDS['Criar pacote'] = 'Create package';

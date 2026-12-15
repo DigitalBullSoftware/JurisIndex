@@ -74,7 +74,7 @@ test('inglês: as mensagens de erro do servidor têm tradução', () => {
 });
 
 // nomes próprios, siglas e formatos que ficam iguais nas duas línguas
-const NAO_TRADUZ = /^(English|Português|Enter|Ollama|RIS\b|BibTeX|Word \(DOCX\)|CSV|PDF|OCR|DOI|ECLI|URL|JurisIndex|Word|Excel|Zotero|https?:)/;
+const NAO_TRADUZ = /^(Use English|Continuar em português|English|Português|Enter|Ollama|RIS\b|BibTeX|Word \(DOCX\)|CSV|PDF|OCR|DOI|ECLI|URL|JurisIndex|Word|Excel|Zotero|https?:)/;
 
 test('inglês: os textos fixos das páginas (todos os botões, dicas e mensagens de estado, tenham ou não acentos) têm tradução', () => {
   const sem = [];
@@ -121,4 +121,22 @@ test('inglês: os textos escolhidos por operadores ternários dentro do HTML das
     });
   }
   assert.deepEqual(sem, [], 'textos (ternários) sem tradução para inglês:\n' + sem.join('\n'));
+});
+
+test('inglês: os rótulos de botões e de diálogos passados como argumentos (label, ok, título de confirmação) têm tradução', () => {
+  const sem = [];
+  for (const f of ficheiros) {
+    if (/i18n|tutorial|help|shortcuts/.test(path.basename(f))) continue;
+    fs.readFileSync(f, 'utf8').split('\n').forEach((linha, i) => {
+      const cands = [];
+      for (const m of linha.matchAll(/\b(?:label|ok|cancel|okLabel|hint|empty)\s*:\s*'((?:\\.|[^'\\\n$`])+)'/g)) cands.push(m[1]);
+      for (const m of linha.matchAll(/confirmDlg\(\s*'((?:\\.|[^'\\\n])+)'\s*,\s*'((?:\\.|[^'\\\n])+)'(?:\s*,\s*'((?:\\.|[^'\\\n])+)')?/g)) cands.push(m[1], m[2], m[3]);
+      for (const c of cands) {
+        const t = String(c ?? '').replace(/\\'/g, "'").trim();
+        if (t.length < 3 || !/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ¿«“]/.test(t) || NAO_TRADUZ.test(t) || /[=<>{}$]|\.\w|#\//.test(t)) continue;
+        if (!traduzido(t)) sem.push(`${path.basename(f)}:${i + 1}: ${t}`);
+      }
+    });
+  }
+  assert.deepEqual(sem, [], 'rótulos sem tradução para inglês:\n' + sem.join('\n'));
 });

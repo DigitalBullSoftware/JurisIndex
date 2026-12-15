@@ -30,7 +30,9 @@ function splitName(a) {
 const initials = (g) => g.split(/\s+/).filter(Boolean).map((x) => x[0].toUpperCase() + '.').join(' ');
 const join = (parts, sep) => parts.filter(Boolean).join(sep);
 
-export function cite(d, style = 'np405') {
+/** `lang`: 'en' escreve as palavras de ligação («and», «and others», «n.d.») em inglês; a NP 405 é uma norma portuguesa e fica sempre como é. */
+export function cite(d, style = 'np405', lang = 'pt') {
+  const en = lang === 'en';
   d = { ...d, source: d.source || '' };
   const authors = d.authors?.length ? d.authors : d.author ? [d.author] : [];
   const legal = isLegal(d.nature);
@@ -47,7 +49,7 @@ export function cite(d, style = 'np405') {
       return n.given ? `${n.family}, ${initials(n.given)}` : n.family;
     });
     const who = names.length <= 2 ? names.join(' & ') : names.slice(0, -1).join(', ') + ', & ' + names.at(-1);
-    const head = join([who, `(${y || 's.d.'}).`], ' ');
+    const head = join([who, `(${y || (en ? 'n.d.' : 's.d.')}).`], ' ');
     return join([head, `${d.title}.`, src && (isArticle ? `${src}.` : `${src}.`)], ' ').replace(/\.\./g, '.');
   }
 
@@ -57,7 +59,7 @@ export function cite(d, style = 'np405') {
       const n = splitName(a);
       return join([n.given, n.family], ' ');
     });
-    const who = names.length > 3 ? names[0] + ' e outros' : names.join(' e ');
+    const who = names.length > 3 ? names[0] + (en ? ' and others' : ' e outros') : names.join(en ? ' and ' : ' e ');
     const head = join([who, isArticle || legal ? `‘${d.title}’` : d.title], ', ');
     if (isArticle || legal) return head + (y ? ` (${y})` : '') + (src ? ` ${src}` : '') + '.';
     const tail = join([src, y], ' ');

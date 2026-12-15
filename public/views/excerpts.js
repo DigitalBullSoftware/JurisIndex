@@ -13,7 +13,7 @@ const asDoc = (x) => ({ title: x.title, authors: String(x.author || '').split(';
 /** Texto pronto a colar: “excerto” (p. N) + citação + comentário. */
 export function excerptText(x, style) {
   const where = x.page ? ` (p. ${x.page})` : '';
-  return `“${x.quote}”${where}\n${cite(asDoc(x), style)}${x.note ? `\nComentário: ${x.note}` : ''}`;
+  return `“${x.quote}”${where}\n${cite(asDoc(x), style, getLang())}${x.note ? `\n${getLang() === 'en' ? 'Comment' : 'Comentário'}: ${x.note}` : ''}`;
 }
 
 export default async function excerpts({ params, live }) {

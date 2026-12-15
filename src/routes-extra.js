@@ -214,8 +214,8 @@ export function mountExtra(app, c) {
     const docs = store.search({ ...params, ids, unlimited: true, sort: 'title', order: 'asc' }).results;
     if (!docs.length) throw httpErr(404, 'Não há documentos para a bibliografia.');
     const style = STYLES[req.query.style] ? String(req.query.style) : 'np405';
-    const title = String(req.query.heading || 'Bibliografia').slice(0, 120);
-    const entries = bibliographyEntries(docs, style);
+    const title = String(req.query.heading || (langOf(req) === 'en' ? 'Bibliography' : 'Bibliografia')).slice(0, 120);
+    const entries = bibliographyEntries(docs, style, langOf(req));
     if (req.query.format === 'docx') {
       res.set('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
       res.set('Content-Disposition', contentDisposition('attachment', `${slugName(title)}.docx`));

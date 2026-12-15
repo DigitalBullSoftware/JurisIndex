@@ -27,7 +27,7 @@ export async function excerptsDocx(list, { style = 'np405', title, byCategory = 
   const today = new Date().toISOString().slice(0, 10);
   const one = (x, n) => [
     para([run(`${n}. `, { bold: true }), run(`«${x.quote}»`, { italics: true }), ...(x.page ? [run(` (p. ${x.page})`)] : [])], { after: 40, indent: 140 }),
-    para(run(cite(asDoc(x), style), { size: 20, color: '444444' }), { after: x.note ? 40 : 180, indent: 280 }),
+    para(run(cite(asDoc(x), style, lang), { size: 20, color: '444444' }), { after: x.note ? 40 : 180, indent: 280 }),
     ...(x.note ? [para([run(S.comment, { bold: true, size: 20 }), run(x.note, { size: 20 })], { after: 180, indent: 280 })] : []),
   ];
   const groups = byCategory ? groupExcerpts(list) : [['', list]];
@@ -67,7 +67,7 @@ export async function documentNotesDocx(doc, anns, paragraphs, { style = 'np405'
   const where = (a) => [a.page ? `p. ${a.page}` : '', a.para ? `${S.paragraph} ${a.para}` : ''].filter(Boolean).join(', ');
   const kids = [
     new Paragraph({ children: [new TextRun({ text: S.notesAndExcerpts, font: 'Calibri', bold: true, size: 40, color: '22324D' })], spacing: { after: 60 } }),
-    para(run(cite(asDoc(doc), style), { size: 22 }), { after: 60 }),
+    para(run(cite(asDoc(doc), style, lang), { size: 22 }), { after: 60 }),
     para(run(S.notesSub(items.length, STYLES[style], pt(today)), { size: 20, color: '555555' }), { after: 220 }),
   ];
   for (const a of items) {

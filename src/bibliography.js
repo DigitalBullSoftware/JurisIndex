@@ -5,9 +5,9 @@ import { norm } from './util.js';
 const sortKey = (d) => norm((d.authors[0] || d.author || '').split(',')[0].trim().split(/\s+/).at(-1) + ' ' + d.title);
 
 /** Lista de referências ordenada alfabeticamente (autor, depois título), no estilo pedido. */
-export function bibliographyEntries(docs, style) {
+export function bibliographyEntries(docs, style, lang = 'pt') {
   if (!STYLES[style]) style = 'np405';
-  return [...docs].sort((a, b) => sortKey(a).localeCompare(sortKey(b), 'pt')).map((d) => cite(d, style));
+  return [...docs].sort((a, b) => sortKey(a).localeCompare(sortKey(b), 'pt')).map((d) => cite(d, style, lang));
 }
 
 export async function bibliographyDocx(entries, title) {

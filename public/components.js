@@ -1,6 +1,7 @@
 /* Componentes reutilizáveis entre páginas. */
 import { $, $$, esc, qs, plural, api, jsonOpts, dialog, toast, download, extBadge, favMark, fmtDate, getFacets, go } from './core.js';
 import { cite, STYLES } from './cite.js';
+import { getLang } from './i18n.js';
 
 /* ---------- lista compacta de documentos ---------- */
 export function docList(items, empty, meta = (d) => [d.nature, d.author, fmtDate(d.date)]) {
@@ -193,7 +194,7 @@ export async function collectionDialog(text) {
 }
 
 export function citeDialog(doc) {
-  const render = (style) => cite(doc, style);
+  const render = (style) => cite(doc, style, getLang());
   return dialog({
     title: 'Citar este documento', ok: '',
     text: 'Reveja sempre a citação: só usa os dados da ficha (por exemplo, não inclui páginas, volume ou editora).',

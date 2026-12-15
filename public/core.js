@@ -81,7 +81,9 @@ export function dialog({ title, text = '', fields = '', ok = 'Confirmar', danger
 export const confirmDlg = (title, text, ok = 'Confirmar', danger = true) => dialog({ title, text, ok, danger }).then((v) => v !== null);
 
 /* ---------- formatação ---------- */
-export const fmtSize = (n) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(2) + ' GB');
+/** Número com casas decimais à maneira da língua da interface (1,2 em português, 1.2 em inglês). */
+export const fmtNum = (x, d = 1) => x.toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
+export const fmtSize = (n) => (n < 1024 ? n + ' B' : n < 1048576 ? fmtNum(n / 1024, 0) + ' KB' : n < 1073741824 ? fmtNum(n / 1048576, 1) + ' MB' : fmtNum(n / 1073741824, 2) + ' GB');
 const MONTHS_PT = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export function fmtDate(d) {

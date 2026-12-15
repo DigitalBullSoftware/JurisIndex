@@ -1297,9 +1297,9 @@ PATTERNS.unshift(
     if ((m = /^faltam (\d+) dias?$/.exec(p))) return `${m[1]} ${plural(m[1], 'day', 'days')} left`;
     return { 'termina hoje': 'ends today', 'termina amanhã': 'ends tomorrow', 'é hoje': 'is today', 'é amanhã': 'is tomorrow', 'concluído': 'done' }[p] || null;
   };
-  PATTERNS.unshift([/^\(([^()]+)\) · (.+)$/, (m) => {
+  PATTERNS.unshift([/^\(([^()]+)\) · ([\s\S]+?)\s*$/, (m) => {
     if (!DIA[m[1]]) return null;
-    const partes = m[2].split(' · ').map((p, i) => (i === 0 && KIND[p]) || quando(p) || p);
+    const partes = m[2].replace(/\s+/g, ' ').replace(/ ·$/, '').split(' · ').map((p) => p.trim()).map((p, i) => (i === 0 && KIND[p]) || quando(p) || p);
     return `(${DIA[m[1]]}) · ${partes.join(' · ')}`;
   }]);
 }
@@ -1318,3 +1318,7 @@ Object.assign(WORDS, {
   'Título (obrigatório)': 'Title (required)', 'Autor(es) ou entidade': 'Author(s) or organisation', 'Descrição ou resumo': 'Description or abstract',
 });
 WORDS['14 mar. 2021'] = '14 Mar 2021';
+// «Provido: 5» (contagens por vocabulário da aplicação): traduz o nome e deixa o número
+PATTERNS.push([/^([^:\d][^:]{2,40}): (\d+)$/, (m, tr) => { const nome = tr(m[1]); return nome !== m[1] ? `${nome}: ${m[2]}` : null; }]);
+Object.assign(WORDS, { 'Enviar o outro para a lixeira': 'Send the other one to the bin' });
+PATTERNS.unshift([/^«(.+)» será enviado para a lixeira \(pode restaurá-lo durante 30 dias\)\.$/, (m) => `«${m[1]}» will be sent to the bin (you can restore it for 30 days).`]);

@@ -1361,3 +1361,30 @@ test('interface: em inglês traduz a natureza («Sentença») mas deixa em paz o
   assert.doesNotMatch(prazos, /Defence/);
   await c.close();
 });
+
+test('interface: em inglês as linhas compostas (prazos com coleção e página de audiência) saem inteiras em inglês e os tamanhos usam o ponto decimal', { skip, timeout: 90000 }, async () => {
+  const J = { 'content-type': 'application/json' };
+  const col = (await (await fetch(base + '/api/collections', { method: 'POST', headers: J, body: JSON.stringify({ name: 'Processo 77/2030' }) })).json()).id;
+  const dia = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  await fetch(base + '/api/deadlines', { method: 'POST', headers: J, body: JSON.stringify({ title: 'Audiência de julgamento', date: dia, kind: 'audiência', collectionId: col }) });
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'pt-PT' });
+  await c.addInitScript(() => { try { localStorage.setItem('jurisindex.lang', 'en'); } catch { /* quadros isolados não têm armazenamento */ } });
+  const page = await c.newPage();
+  await page.goto(`${base}/#/prazos`);
+  await page.waitForSelector('.dl', { state: 'attached', timeout: 15000 });
+  const linha = page.locator('.dl', { hasText: 'Audiência de julgamento' }).first();
+  await linha.waitFor({ state: 'attached', timeout: 15000 });
+  await page.waitForFunction(() => /hearing · \d+ days left/.test(document.body.innerText), null, { timeout: 15000 });
+  const t = (await linha.textContent()).replace(/\s+/g, ' ');
+  assert.match(t, /\((Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\) · hearing · 5 days left · Processo 77\/2030/, t);
+  await page.goto(`${base}/#/audiencia?collection=${col}`);
+  await page.waitForSelector('h1', { state: 'attached', timeout: 15000 });
+  await page.waitForFunction(() => /Hearing:/.test(document.body.innerText), null, { timeout: 15000 });
+  assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /Audiência:/);
+  const tamanhos = await page.evaluate(async () => { const m = await import('/core.js'); return [m.fmtSize(1536 * 1024), m.fmtSize(2048)]; });
+  assert.deepEqual(tamanhos, ['1.5 MB', '2 KB']);
+  await page.evaluate(() => localStorage.setItem('jurisindex.lang', 'pt'));
+  const pt = await page.evaluate(async () => { const m = await import('/core.js'); return m.fmtSize(1536 * 1024); });
+  assert.equal(pt, '1,5 MB', 'em português a vírgula decimal mantém-se');
+  await c.close();
+});

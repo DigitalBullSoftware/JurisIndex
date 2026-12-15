@@ -25,7 +25,7 @@ export default async function review({ params, live }) {
     <progress max="${ids.length}" value="${idx}" style="width:100%;margin-bottom:18px" aria-label="Progresso da revisão"></progress>
     <div class="docgrid">
       <div class="viewer"><iframe title="Documento a rever" src="${src}"></iframe></div>
-      <aside class="card"><h2 style="margin-bottom:12px">${extBadge(d.ext)}${esc(d.fileName)}</h2>
+      <aside class="card"><h2 style="margin-bottom:12px">${extBadge(d.ext)}<span data-no-i18n>${esc(d.fileName)}</span></h2>
         <form id="rvForm" novalidate>${metaFields(d, f)}
           <div class="actions"><button class="btn primary lg" type="submit">Guardar e seguinte</button></div>
           <p style="margin-top:14px"><button class="btn" type="button" id="rvSug">Sugerir dados a partir do conteúdo</button>

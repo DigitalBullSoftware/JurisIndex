@@ -75,8 +75,8 @@ export default async function library({ params, live }) {
           <th class="cb"><label class="sr" for="selAll">Selecionar todos desta página</label><input type="checkbox" id="selAll"></th>
           ${th('title', 'Título')}${showCol('author') ? th('author', 'Autor') : ''}${showCol('nature') ? th('nature', 'Natureza') : ''}${showCol('date') ? th('date', 'Data') : ''}${showCol('tribunal') ? '<th data-k="tribunal">Tribunal</th>' : ''}${showCol('relator') ? '<th data-k="relator">Relator(a)</th>' : ''}${showCol('keywords') ? '<th data-k="keywords">Palavras-chave</th>' : ''}${showCol('tags') ? '<th data-k="tags">Etiquetas</th>' : ''}</tr></thead><tbody>
           ${r.results.map((d) => `<tr data-id="${d.id}" data-vt="d${d.id}">
-            <td class="cb"><label class="sr" for="c${d.id}">Selecionar ${esc(d.title)}</label><input type="checkbox" id="c${d.id}" data-sel="${d.id}"></td>
-            <td><a class="doc-title" href="#/doc/${d.id}${params.q ? '?' + qs({ q: params.q, page: d.snippetPage }) : ''}">${extBadge(d.ext)}${esc(d.title)}</a>${favMark(d)}${ocrMark(d)}
+            <td class="cb"><label class="sr" for="c${d.id}">Selecionar <span data-no-i18n>${esc(d.title)}</span></label><input type="checkbox" id="c${d.id}" data-sel="${d.id}"></td>
+            <td><a class="doc-title" href="#/doc/${d.id}${params.q ? '?' + qs({ q: params.q, page: d.snippetPage }) : ''}">${extBadge(d.ext)}<span data-no-i18n>${esc(d.title)}</span></a>${favMark(d)}${ocrMark(d)}
               ${d.snippet ? `<div class="muted" style="margin-top:4px">${d.snippetPage ? `<b>pág. ${d.snippetPage}</b> · ` : ''}${d.snippet}</div>` : ''}</td>
             ${showCol('author') ? `<td data-f="author">${cellHtml('author', d)}</td>` : ''}
             ${showCol('nature') ? `<td data-f="nature">${cellHtml('nature', d)}</td>` : ''}

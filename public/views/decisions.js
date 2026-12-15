@@ -12,14 +12,14 @@ async function compareView(params, live) {
   }
   if (!live()) return;
   const { a, b, norms } = r;
-  const head = (d, n) => `<a href="#/doc/${d.id}">${esc(d.title)}</a><div class="muted">Decisão ${n}</div>`;
+  const head = (d, n) => `<a href="#/doc/${d.id}"><span data-no-i18n>${esc(d.title)}</span></a><div class="muted">Decisão ${n}</div>`;
   const row = (label, f) => `<tr><th scope="row">${label}</th><td>${f(a, norms.a)}</td><td>${f(b, norms.b)}</td></tr>`;
   const text = (v) => (v ? esc(v).replace(/\n/g, '<br>') : '<span class="muted">não indicado</span>');
   const normList = (items) => (items.length ? `<ul class="plain">${items.map((x) => `<li>${esc(x.text)}${x.shared ? ' <span class="chip">em comum</span>' : ''}</li>`).join('')}</ul>` : '<span class="muted">não indicadas</span>');
   const verdict = a.outcome && b.outcome
     ? (r.sameOutcome ? `<div class="notice ok"><b>Mesmo sentido:</b> as duas decisões são «${esc(a.outcome)}».</div>` : `<div class="notice warn"><b>Sentido diferente:</b> a primeira é «${esc(a.outcome)}» e a segunda é «${esc(b.outcome)}».</div>`)
     : '<div class="notice info">Pelo menos uma das decisões não tem o sentido indicado na ficha, por isso não se pode dizer se coincidem.</div>';
-  const missing = [a, b].filter((d) => !d.hasSheet).map((d) => `<div class="notice warn">«${esc(d.title)}» ainda não tem ficha de decisão. <a href="#/doc/${d.id}">Preencher na ficha do documento</a></div>`).join('');
+  const missing = [a, b].filter((d) => !d.hasSheet).map((d) => `<div class="notice warn">«<span data-no-i18n>${esc(d.title)}</span>» ainda não tem ficha de decisão. <a href="#/doc/${d.id}">Preencher na ficha do documento</a></div>`).join('');
   view.innerHTML = `
     <div class="page-head"><div><h1>Duas decisões lado a lado</h1><p>Compare o que cada acórdão decidiu e em que normas se apoiou. É uma ajuda: confirme sempre nos textos.</p></div>
       <div class="actions"><button class="btn" id="decSwap">Trocar a ordem</button><a class="btn" href="#/comparar?${qs({ a: a.id, b: b.id })}">Comparar o texto completo</a><a class="btn" href="#/decisoes">Voltar à tabela</a></div></div>
@@ -56,7 +56,7 @@ export default async function decisions({ params, live }) {
     ${rows.length ? `<div class="stats-row" role="status"><span class="chip">${plural(rows.length, 'ficha', 'fichas')}</span>${Object.entries(counts).map(([k, n]) => `<span class="chip">${esc(k)}: ${n}</span>`).join('')}</div>
       <div class="toolbar"><span id="decPickMsg" aria-live="polite">Marque duas decisões na tabela para as ver lado a lado.</span><span class="sp"></span><button class="btn" id="decCompare" disabled>Comparar as duas marcadas</button></div>
       <div class="tablewrap"><table class="docs dectable"><caption class="sr">Decisões comparadas</caption><thead><tr><th class="cb" scope="col"><span class="sr">Marcar para comparar</span></th><th scope="col">Documento</th><th scope="col">Questão</th><th scope="col">Decisão</th><th scope="col">Fundamento</th><th scope="col">Normas</th></tr></thead><tbody>
-      ${rows.slice(0, limit).map((r) => `<tr data-vt="x${r.id}"><td class="cb"><label class="sr" for="dp${r.id}">Marcar «${esc(r.title)}» para comparar</label><input type="checkbox" id="dp${r.id}" data-pick="${r.id}"></td><th scope="row"><a href="#/doc/${r.id}">${esc(r.title)}</a><div class="muted">${[r.tribunal, fmtDate(r.date), r.relator && 'relator(a) ' + r.relator].filter(Boolean).map(esc).join(' · ')}</div></th>
+      ${rows.slice(0, limit).map((r) => `<tr data-vt="x${r.id}"><td class="cb"><label class="sr" for="dp${r.id}">Marcar «<span data-no-i18n>${esc(r.title)}</span>» para comparar</label><input type="checkbox" id="dp${r.id}" data-pick="${r.id}"></td><th scope="row"><a href="#/doc/${r.id}"><span data-no-i18n>${esc(r.title)}</span></a><div class="muted">${[r.tribunal, fmtDate(r.date), r.relator && 'relator(a) ' + r.relator].filter(Boolean).map(esc).join(' · ')}</div></th>
         <td>${esc(r.question)}</td><td>${r.outcome ? `<span class="chip nature">${esc(r.outcome)}</span>` : ''}</td><td class="grounds">${esc(r.grounds)}</td><td>${esc(r.norms)}</td></tr>`).join('')}</tbody></table></div>${rows.length > limit ? `<p class="hint">A mostrar as primeiras ${limit} de ${rows.length}. <a class="btn sm" href="#/decisoes?${qs({ ...query, limit: limit + 300 })}">Mostrar mais</a></p>` : ''}`
     : `<div class="card empty"><h2>${query.q || query.outcome || query.tribunal || query.collection ? 'Nenhuma ficha corresponde aos filtros' : 'Ainda não há fichas de decisão'}</h2><p>Abra um acórdão e preencha a «Ficha de decisão»: a questão decidida, o sentido da decisão e o fundamento. Depois pode compará-las aqui.</p></div>`}`;
   $('#decFilters').onsubmit = (e) => {

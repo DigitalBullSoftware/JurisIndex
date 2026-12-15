@@ -8,7 +8,7 @@ export default async function trash({ live }) {
     <div class="page-head"><div><h1>Lixeira</h1><p>Os documentos eliminados ficam aqui ${days} dias e podem ser restaurados. Depois disso são apagados definitivamente, com o respetivo ficheiro.</p></div>
       <div class="actions">${documents.length ? '<button class="btn" id="restoreAll">Restaurar tudo</button><button class="btn danger" id="emptyTrash">Esvaziar lixeira</button>' : ''}</div></div>
     ${documents.length ? `<div class="tablewrap"><table class="docs"><thead><tr><th>Título</th><th>Autor</th><th>Eliminado em</th><th>Será apagado em</th><th>Ações</th></tr></thead><tbody>
-      ${documents.map((d) => `<tr><td><a class="doc-title" href="#/doc/${d.id}">${extBadge(d.ext)}${esc(d.title)}</a><div class="muted">${esc(d.fileName)} · ${fmtSize(d.size)}</div></td>
+      ${documents.map((d) => `<tr><td><a class="doc-title" href="#/doc/${d.id}">${extBadge(d.ext)}<span data-no-i18n>${esc(d.title)}</span></a><div class="muted"><span data-no-i18n>${esc(d.fileName)}</span> · ${fmtSize(d.size)}</div></td>
         <td>${esc(d.author)}</td><td>${esc(fmtDateTime(d.deletedAt))}</td><td>${plural(left(d), 'dia', 'dias')}</td>
         <td><div class="actions"><button class="btn sm" data-restore="${d.id}">Restaurar</button><button class="btn sm danger" data-purge="${d.id}">Eliminar de vez</button></div></td></tr>`).join('')}
     </tbody></table></div>` : '<div class="card empty"><h2>A lixeira está vazia</h2><p>Quando eliminar um documento, ele aparece aqui antes de ser apagado definitivamente.</p></div>'}`;

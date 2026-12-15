@@ -36,7 +36,7 @@ export default async function compare({ params, live }) {
   }).join('');
   view.innerHTML = `
     <div class="page-head"><div><h1>Comparação</h1>
-      <p><a href="#/doc/${r.a.id}">${esc(r.a.title)}</a> ${r.a.date ? '(' + esc(fmtDate(r.a.date)) + ')' : ''} → <a href="#/doc/${r.b.id}">${esc(r.b.title)}</a> ${r.b.date ? '(' + esc(fmtDate(r.b.date)) + ')' : ''}</p></div>
+      <p><a href="#/doc/${r.a.id}"><span data-no-i18n>${esc(r.a.title)}</span></a> ${r.a.date ? '(' + esc(fmtDate(r.a.date)) + ')' : ''} → <a href="#/doc/${r.b.id}"><span data-no-i18n>${esc(r.b.title)}</span></a> ${r.b.date ? '(' + esc(fmtDate(r.b.date)) + ')' : ''}</p></div>
       <div class="actions"><button class="btn" id="swap">Trocar a ordem</button><button class="btn" id="tgl" aria-pressed="${!params.todos}">${params.todos ? 'Mostrar só as diferenças' : 'Mostrar o texto todo'}</button><button class="btn" id="cp">Copiar resumo</button></div></div>
     <div class="stats-row" role="status"><span class="chip">${plural(s.mod, 'parágrafo alterado', 'parágrafos alterados')}</span><span class="chip">${plural(s.ins, 'acrescentado', 'acrescentados')}</span><span class="chip">${plural(s.del, 'removido', 'removidos')}</span><span class="chip">${plural(s.same, 'igual', 'iguais')}</span></div>
     <div class="legend hint">Legenda: <del>texto removido</del> · <ins>texto acrescentado</ins>. A cor é só um reforço: cada bloco indica também o que aconteceu.</div>

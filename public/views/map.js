@@ -66,7 +66,7 @@ export default async function map({ params, live }) {
       ${nodes.length ? `<div class="list">${nodes.map((n) => {
         const out = edges.filter((e) => e.from === n.id).map((e) => nodes.find((x) => x.id === e.to)).filter(Boolean);
         const inn = edges.filter((e) => e.to === n.id).map((e) => nodes.find((x) => x.id === e.from)).filter(Boolean);
-        const link = (x) => (x.type === 'doc' ? `<a href="#/doc/${x.docId}">${esc(x.title)}</a>` : esc(x.label));
+        const link = (x) => (x.type === 'doc' ? `<a href="#/doc/${x.docId}"><span data-no-i18n>${esc(x.title)}</span></a>` : esc(x.label));
         return `<div class="item"><div class="t">${link(n)}</div><div class="m">${n.type === 'doc' ? [n.nature, fmtDate(n.date)].filter(Boolean).map(esc).join(' · ') : 'Citado por vários documentos'}</div>
           ${out.length ? `<div class="m"><b>Cita:</b> ${out.map(link).join('; ')}</div>` : ''}${inn.length ? `<div class="m"><b>Citado por:</b> ${inn.map(link).join('; ')}</div>` : ''}
           ${!out.length && !inn.length ? '<div class="m muted">Sem ligações.</div>' : ''}</div>`;

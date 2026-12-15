@@ -84,16 +84,16 @@ function renderSense(r, err, params, weakScore = 0.45) {
   if (r.scope === 'excerpts') {
     return weak + `<div class="toolbar"><span>${plural(r.results.length, 'excerto', 'excertos')} de sentido parecido. É uma aproximação: confirme sempre no texto.</span></div>` +
       r.results.map((x) => `<article class="result excerpt">${catChip(x.color)}<blockquote>“${esc(short(x.quote, 400))}”</blockquote>
-        <div class="r-meta"><a href="#/doc/${x.docId}${x.page ? '?' + qs({ page: x.page }) : ''}">${esc(x.title)}</a>${x.page ? `<span>· p. ${x.page}</span>` : ''}<span class="muted"> · proximidade ${Math.round(x.score * 100)}%</span></div></article>`).join('');
+        <div class="r-meta"><a href="#/doc/${x.docId}${x.page ? '?' + qs({ page: x.page }) : ''}"><span data-no-i18n>${esc(x.title)}</span></a>${x.page ? `<span>· p. ${x.page}</span>` : ''}<span class="muted"> · proximidade ${Math.round(x.score * 100)}%</span></div></article>`).join('');
   }
   if (r.scope === 'clauses') {
     return weak + `<div class="toolbar"><span>${plural(r.results.length, 'cláusula', 'cláusulas')} de sentido parecido.</span></div>` +
-      r.results.map((c) => `<article class="result"><a class="r-title" href="#/clausulas?${qs({ q: c.title })}">${esc(c.title)}</a>
+      r.results.map((c) => `<article class="result"><a class="r-title" href="#/clausulas?${qs({ q: c.title })}"><span data-no-i18n>${esc(c.title)}</span></a>
         <div class="r-meta">${c.category ? esc(c.category) + ' · ' : ''}<span class="muted">proximidade ${Math.round(c.score * 100)}%</span></div><p class="snip">${esc(short(c.body, 300))}</p></article>`).join('');
   }
   return weak + `<div class="toolbar"><span>${plural(r.results.length, 'documento', 'documentos')} com passagens de sentido parecido. É uma aproximação: confirme sempre no texto.</span></div>` +
     r.results.map((d) => `<article class="result">
-      <a class="r-title" href="#/doc/${d.id}${d.page ? '?' + qs({ page: d.page }) : ''}">${esc(d.title)}</a>
+      <a class="r-title" href="#/doc/${d.id}${d.page ? '?' + qs({ page: d.page }) : ''}"><span data-no-i18n>${esc(d.title)}</span></a>
       <div class="r-meta">${extBadge(d.ext)}${d.nature ? `<span class="chip nature">${esc(d.nature)}</span>` : ''}${[d.author, fmtDate(d.date)].filter(Boolean).map(esc).join(' · ')}<span class="muted"> · proximidade ${Math.round(d.score * 100)}%</span></div>
       <p class="snip">${d.page ? `<a class="pagelink" href="#/doc/${d.id}?${qs({ page: d.page })}">Página ${d.page}</a> ` : ''}${esc(short(d.snippet, 300))}</p></article>`).join('');
 }
@@ -107,7 +107,7 @@ function renderResults(r, params) {
   return `<div class="toolbar"><span>${plural(r.total, 'resultado', 'resultados')}, ordenados por relevância.</span><span class="sp"></span><button class="btn sm" id="saveSearchBtn">Guardar esta pesquisa</button></div>` +
     r.results.map((d) => `
     <article class="result">
-      <a class="r-title" href="#/doc/${d.id}${text ? '?' + qs({ q: text, page: d.snippetPage }) : ''}">${esc(d.title)}</a>${favMark(d)}${ocrMark(d)}
+      <a class="r-title" href="#/doc/${d.id}${text ? '?' + qs({ q: text, page: d.snippetPage }) : ''}"><span data-no-i18n>${esc(d.title)}</span></a>${favMark(d)}${ocrMark(d)}
       <div class="r-meta">${extBadge(d.ext)}${d.nature ? `<span class="chip nature">${esc(d.nature)}</span>` : ''}
         ${[d.author, fmtDate(d.date), d.source].filter(Boolean).map(esc).join(' · ')}</div>
       ${d.snippet ? `<p class="snip">${d.snippetPage ? `<a class="pagelink" href="#/doc/${d.id}?${qs({ q: text, page: d.snippetPage })}">Página ${d.snippetPage}</a> ` : ''}${d.snippet}</p>` : d.description ? `<p class="snip desc">${esc(short(d.description, 260))}</p>` : ''}

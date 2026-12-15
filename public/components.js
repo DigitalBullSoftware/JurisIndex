@@ -6,7 +6,7 @@ import { cite, STYLES } from './cite.js';
 export function docList(items, empty, meta = (d) => [d.nature, d.author, fmtDate(d.date)]) {
   if (!items.length) return `<div class="list"><p class="none">${esc(empty)}</p></div>`;
   return `<div class="list">${items.map((d) => `<a class="item" href="#/doc/${d.id}">
-    <div class="t">${extBadge(d.ext)}${esc(d.title)}${favMark(d)}</div>
+    <div class="t">${extBadge(d.ext)}<span data-no-i18n>${esc(d.title)}</span>${favMark(d)}</div>
     <div class="m">${meta(d).filter(Boolean).map(esc).join(' · ')}</div></a>`).join('')}</div>`;
 }
 
@@ -230,7 +230,7 @@ export async function pickDocument(title, { exclude = 0, text = '' } = {}) {
         timer = setTimeout(async () => {
           const r = e.target.value.trim() ? await api('/search?' + qs({ q: e.target.value.trim(), pageSize: 8 })) : { results: [] };
           const docs = r.results.filter((x) => x.id !== exclude);
-          list.innerHTML = docs.length ? docs.map((x) => `<button type="button" class="item matchitem" data-id="${x.id}" data-title="${esc(x.title)}"><div class="t">${esc(x.title)}</div><div class="m">${[x.nature, x.author, fmtDate(x.date)].filter(Boolean).map(esc).join(' · ')}</div></button>`).join('') : '<p class="none">Nenhum documento encontrado.</p>';
+          list.innerHTML = docs.length ? docs.map((x) => `<button type="button" class="item matchitem" data-id="${x.id}" data-title="${esc(x.title)}"><div class="t"><span data-no-i18n>${esc(x.title)}</span></div><div class="m">${[x.nature, x.author, fmtDate(x.date)].filter(Boolean).map(esc).join(' · ')}</div></button>`).join('') : '<p class="none">Nenhum documento encontrado.</p>';
           $$('button', list).forEach((b) => (b.onclick = () => {
             $$('button', list).forEach((o) => o.classList.remove('picked'));
             b.classList.add('picked');

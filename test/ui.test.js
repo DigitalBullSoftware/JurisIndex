@@ -1334,3 +1334,30 @@ test('interface: a manutenção avisa quando a pasta vigiada não está acessív
     }
   } finally { await put({ enabled: false, folder: '' }); }
 });
+
+test('interface: em inglês traduz a natureza («Sentença») mas deixa em paz os títulos de documentos e prazos com o mesmo texto', { skip, timeout: 60000 }, async () => {
+  const f = new FormData();
+  f.append('files', new Blob([Buffer.from('Sentença do tribunal sobre uma renda em atraso.', 'utf8')]), 'sentenca.txt');
+  const u = (await (await fetch(base + '/api/uploads', { method: 'POST', body: f })).json())[0];
+  const r = await fetch(base + '/api/documents', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ uploadId: u.uploadId, ...u.suggestions, title: 'Contestação', nature: 'Sentença' }) });
+  const doc = await r.json();
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'pt-PT' });
+  await c.addInitScript(() => { try { localStorage.setItem('jurisindex.lang', 'en'); } catch { /* quadros isolados não têm armazenamento */ } });
+  const page = await c.newPage();
+  await page.goto(`${base}/#/library`);
+  const linha = page.locator('tr', { has: page.locator(`a.doc-title[href="#/doc/${doc.id}"]`) });
+  await linha.waitFor({ state: 'attached', timeout: 15000 });
+  const txt = await linha.evaluate((e) => e.textContent);
+  assert.match(txt, /Contestação/, 'o título do documento não se traduz');
+  assert.doesNotMatch(txt, /Defence/);
+  assert.match(txt, /First-instance judgment/, 'a natureza traduz-se');
+  await page.goto(`${base}/#/doc/${doc.id}`);
+  await page.waitForFunction(() => document.querySelector('#docTitle')?.textContent);
+  assert.equal(await page.locator('#docTitle').textContent(), 'Contestação');
+  await page.goto(`${base}/#/prazos`);
+  await page.waitForSelector('.dl', { state: 'attached', timeout: 15000 });
+  const prazos = (await page.locator('.dl').allTextContents()).join(' ');
+  assert.match(prazos, /Contestação/, 'o título do prazo não se traduz');
+  assert.doesNotMatch(prazos, /Defence/);
+  await c.close();
+});

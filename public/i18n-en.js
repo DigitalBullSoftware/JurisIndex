@@ -957,7 +957,7 @@ PATTERNS.unshift(
   [/^termos em comum: (.+)$/, (m) => `terms in common: ${m[1]}`],
   [/^categoria: (.+)$/, (m) => `category: ${m[1]}`],
   [/^etiquetas: (.+)$/, (m) => `tags: ${m[1]}`],
-  [/^(Este documento|O documento que está a carregar) tem o texto (\d+) % igual ao de (outro documento já guardado|outros documentos já guardados)\. Não é uma cópia exata \(o ficheiro é diferente\), mas o conteúdo é quase o mesmo\.$/, (m) => `${m[1] === 'Este documento' ? 'This document' : 'The document you are uploading'} has text that is ${m[2]} % identical to ${m[3] === 'outro documento já guardado' ? 'another document already saved' : 'other documents already saved'}. It is not an exact copy (the file is different), but the content is almost the same.`],
+  [/^(Este documento|O documento que está a carregar) tem o texto (\d+) % igual ao de (outro documento já guardado|outros documentos já guardados)\. Não é uma cópia exata \(o ficheiro é diferente\), mas o conteúdo é quase o mesmo\.$/, (m) => `${m[1] === 'Este documento' ? 'This document' : 'The document you are uploading'} has text that is ${m[2]}% identical to ${m[3] === 'outro documento já guardado' ? 'another document already saved' : 'other documents already saved'}. It is not an exact copy (the file is different), but the content is almost the same.`],
   [/^(\d+) documentos? (?:não tem|não têm)$/, (m) => `${m[1]} ${m[1] === '1' ? 'document does' : 'documents do'} not have`],
   [/^A leitura por OCR falhou(?: \((.+)\))?\.$/, (m) => `Reading by OCR failed${m[1] ? ` (${m[1]})` : ''}.`],
 );
@@ -1141,3 +1141,22 @@ Object.assign(WORDS, {
   "voltar a ver": "review again",
   "outro": "other",
 });
+PATTERNS.unshift([/^Nota guardada às (\d{1,2}:\d{2})\.$/, (m) => `Note saved at ${m[1]}.`]);
+// em inglês a percentagem escreve-se «98%», sem espaço (só se aplica ao que nenhum outro padrão tratou)
+PATTERNS.push([/\d %/, (m, tr) => { const t = m.input.replace(/(\d) %/g, '$1%'); const r = tr(t); return r; }]);
+// pedaços de frases à volta de um título de documento (o título em si não se traduz)
+Object.assign(WORDS, {
+  'Selecionar': 'Select',
+  'Importar': 'Import',
+  'Detalhes de «': 'Details of «',
+  'Marcar «': 'Select «',
+  '» para comparar': '» to compare',
+  '» ainda não tem ficha de decisão.': '» does not have a decision record yet.',
+});
+PATTERNS.unshift(
+  [/^termina amanhã$/, () => 'ends tomorrow'],
+  [/^é hoje$/, () => 'is today'],
+  [/^é amanhã$/, () => 'is tomorrow'],
+  [/^passou há (\d+) dias?$/, (m) => `passed ${m[1]} ${m[1] === '1' ? 'day' : 'days'} ago`],
+  [/^concluído$/, () => 'done'],
+);

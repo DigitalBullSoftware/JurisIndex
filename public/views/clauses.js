@@ -15,7 +15,7 @@ export default async function clauses({ params, live }) {
     <div class="page-head"><div><h1>Banco de cláusulas</h1><p>Guarde cláusulas e modelos para os reutilizar. Pode também guardar um excerto de um documento como cláusula.</p></div>
       <div class="actions"><button class="btn accent" id="newCl">Nova cláusula</button></div></div>
     <form class="card" id="clSearch" role="search"><div class="field"><label for="clq">Procurar nas cláusulas</label><input id="clq" type="search" value="${esc(q)}" placeholder="Nome, categoria ou texto"></div></form>
-    ${list.length ? `<div class="list">${list.slice(0, limit).map((c) => `<article class="item clause" data-vt="cl${c.id}"><div class="grow"><div class="t">${esc(c.title)}</div>
+    ${list.length ? `<div class="list">${list.slice(0, limit).map((c) => `<article class="item clause" data-vt="cl${c.id}"><div class="grow"><div class="t"><span data-no-i18n>${esc(c.title)}</span></div>
       <div class="m">${c.category ? esc(c.category) + ' · ' : ''}${c.sourceDocId ? `<a href="#/doc/${c.sourceDocId}">${esc(c.sourceTitle)}</a>` : 'Escrita por si'}</div>
       ${templateFields(c.body).length ? `<div class="m"><span class="chip">Modelo com ${plural(templateFields(c.body).length, 'campo', 'campos')}</span></div>` : ''}
       <p class="clause-body">${esc(c.body.length > 400 ? c.body.slice(0, 400) + '…' : c.body)}</p></div>

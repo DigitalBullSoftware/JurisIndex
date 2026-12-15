@@ -1,3 +1,4 @@
+import { locale } from '../i18n.js';
 import { view, $, $$, esc, qs, plural, api, jsonOpts, dialog, confirmDlg, toast, getFacets, invalidate, go, refresh, sleep, extBadge, fmtDate, fmtTs, fmtSize, fmtDateTime, kwChips, download, getSettings, tagChip } from '../core.js';
 import { a11yQuery, speak, stopSpeaking, ttsAvailable } from '../a11y.js';
 import { excerptText, currentStyle } from './excerpts.js';
@@ -83,8 +84,8 @@ export default async function docView({ params, args, live }) {
           ${dd('Etiquetas', `<div class="chips">${d.tags.map((t) => tagChip(t)).join('')}</div>`)}
           ${dd('Descrição', esc(d.description))}</dl></div>
         <div class="sec"><h3>Ficheiro</h3><dl>
-          ${dd('Documento original', `${extBadge(d.ext)}${esc(d.fileName)}`)}
-          ${dd('Detalhes', `${fmtSize(d.size)}${d.paged ? ` · ${plural(d.pageCount, 'página', 'páginas')}` : ''} · ${d.textLength.toLocaleString('pt-PT')} caracteres pesquisáveis<br>Adicionado a ${esc(fmtTs(d.createdAt))}`)}</dl>
+          ${dd('Documento original', `${extBadge(d.ext)}<span data-no-i18n>${esc(d.fileName)}</span>`)}
+          ${dd('Detalhes', `${fmtSize(d.size)}${d.paged ? ` · ${plural(d.pageCount, 'página', 'páginas')}` : ''} · ${d.textLength.toLocaleString(locale())} caracteres pesquisáveis<br>Adicionado a ${esc(fmtTs(d.createdAt))}`)}</dl>
           <details class="more"><summary>Detalhes adicionais</summary><dl>
             ${dd('Guardado por', d.savedBy ? esc(d.savedBy) : '<span class="muted">não indicado no ficheiro</span>')}
             ${dd('Ficheiro criado em', d.fileCreated ? esc(fmtDate(d.fileCreated)) : '<span class="muted">não indicado no ficheiro</span>')}
@@ -231,11 +232,11 @@ export default async function docView({ params, args, live }) {
   };
 
   /* ----- secções por baixo do visualizador ----- */
-  const docLine = (r, extra = '') => `<a class="item" href="#/doc/${r.id}"><div class="t">${extBadge(r.ext)}${esc(r.title)}</div><div class="m">${[r.nature, r.author, fmtDate(r.date)].filter(Boolean).map(esc).join(' · ')}</div>${extra}</a>`;
+  const docLine = (r, extra = '') => `<a class="item" href="#/doc/${r.id}"><div class="t">${extBadge(r.ext)}<span data-no-i18n>${esc(r.title)}</span></div><div class="m">${[r.nature, r.author, fmtDate(r.date)].filter(Boolean).map(esc).join(' · ')}</div>${extra}</a>`;
   const hasLinks = links.cites.length || links.citedBy.length || links.external.length;
   view.innerHTML = `
     <a class="crumb" href="#/library">← Voltar à biblioteca</a>
-    <div class="page-head"><h1 id="docTitle"></h1>${nearChip(near, 'doc')}<button class="btn focus-exit" id="focusExit" type="button">Sair da leitura focada (Esc)</button></div>
+    <div class="page-head"><h1 id="docTitle" data-no-i18n></h1>${nearChip(near, 'doc')}<button class="btn focus-exit" id="focusExit" type="button">Sair da leitura focada (Esc)</button></div>
     <div class="docgrid">
       <div class="viewer" id="viewerHost">${d.ext === 'pdf' ? '<div class="loading"><span class="spin"></span>A abrir o documento…</div>' : paraMode ? '' : `<iframe id="viewerFrame" title="Visualização do documento" src="${srcFor(+params.page || 0)}"></iframe>`}</div>
       <aside class="card" id="meta" aria-label="Ficha do documento"></aside>
@@ -277,7 +278,7 @@ export default async function docView({ params, args, live }) {
         <div class="actions"><button class="btn primary" type="submit">Guardar ficha de decisão</button><button class="btn" type="button" id="decSuggest" title="Lê o texto do documento e propõe a decisão, a questão e as normas">Sugerir a partir do texto</button><a class="btn" href="#/decisoes">Comparar decisões</a><span class="hint" id="decMsg" aria-live="polite"></span></div></form></details></section>
 
     <section class="related"><div class="section-title"><h2>Prazos deste documento</h2><a href="#/prazos">Ver todos os prazos</a></div>
-      <div class="card">${dls.length ? `<div class="list">${dls.map((x) => `<div class="item rowitem"><div class="grow"><div class="t">${x.done ? '<s>' : ''}${esc(x.title)}${x.done ? '</s>' : ''}</div><div class="m">${esc(fmtDate(x.date))} · ${esc(x.kind)}${x.done ? ' · concluído' : ''}${x.note ? ' · ' + esc(x.note) : ''}</div></div></div>`).join('')}</div>` : '<span class="muted">Nenhum prazo associado a este documento.</span>'}
+      <div class="card">${dls.length ? `<div class="list">${dls.map((x) => `<div class="item rowitem"><div class="grow"><div class="t">${x.done ? '<s>' : ''}<span data-no-i18n>${esc(x.title)}</span>${x.done ? '</s>' : ''}</div><div class="m">${esc(fmtDate(x.date))} · ${esc(x.kind)}${x.done ? ' · concluído' : ''}${x.note ? ' · ' + esc(x.note) : ''}</div></div></div>`).join('')}</div>` : '<span class="muted">Nenhum prazo associado a este documento.</span>'}
         <div class="actions" style="margin-top:12px"><button class="btn" id="addDl">Adicionar prazo</button></div></div></section>
 
     ${settings.aiEnabled ? `<section class="related"><div class="section-title"><h2>Assistente (opcional)</h2><a href="#/manutencao">Definições</a></div>
@@ -315,7 +316,7 @@ export default async function docView({ params, args, live }) {
   $('#saveNotes').onclick = async () => {
     try {
       await api(`/documents/${id}/notes`, jsonOpts('PUT', { notes: $('#notes').value }));
-      $('#notesMsg').textContent = 'Nota guardada às ' + new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) + '.';
+      $('#notesMsg').textContent = 'Nota guardada às ' + new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) + '.';
     } catch (e) { toast(e.message, true); }
   };
   const onA11y = () => {

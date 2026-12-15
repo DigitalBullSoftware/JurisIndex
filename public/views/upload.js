@@ -1,3 +1,4 @@
+import { locale } from '../i18n.js';
 import { view, $, $$, esc, qs, plural, api, jsonOpts, confirmDlg, toast, getFacets, invalidate, extBadge, fmtSize, fmtDate, getSettings } from '../core.js';
 import { nearChip } from '../nearchip.js';
 import { loadPanel, uploadForm, newProgressId, watchProgress } from '../loadpanel.js';
@@ -114,8 +115,8 @@ export default async function uploadView() {
     panel.innerHTML = `<h3 class="subh">${plural(r.entries.length, 'referência encontrada', 'referências encontradas')} (${r.format === 'ris' ? 'RIS' : 'BibTeX'})</h3>
       <p class="hint">${fresh} nova(s)${r.entries.length - fresh ? `, ${r.entries.length - fresh} que já parece(m) existir (ficam de fora)` : ''}${r.skipped ? `, ${r.skipped} sem título (ignorada(s))` : ''}. Desmarque as que não quer.</p>
       <div class="tablewrap" style="max-height:340px;overflow:auto"><table class="docs"><thead><tr><th class="cb"><label class="sr" for="refAll">Selecionar todas</label><input type="checkbox" id="refAll" checked></th><th>Título</th><th>Autores</th><th>Data</th><th>Tipo</th></tr></thead><tbody>
-        ${r.entries.map((x, i) => `<tr><td class="cb"><label class="sr" for="ref${i}">Importar ${esc(x.title)}</label><input type="checkbox" id="ref${i}" data-ref="${i}" ${x.duplicate ? 'disabled' : 'checked'}></td>
-          <td>${esc(x.title)}${x.duplicate ? ` <span class="chip">Já existe: <a href="#/doc/${x.duplicate.id}" target="_blank" rel="noopener">abrir</a></span>` : ''}</td><td>${esc(x.authors.slice(0, 3).join('; '))}${x.authors.length > 3 ? '…' : ''}</td><td>${esc(x.date)}</td><td>${esc(x.nature)}</td></tr>`).join('')}</tbody></table></div>
+        ${r.entries.map((x, i) => `<tr><td class="cb"><label class="sr" for="ref${i}">Importar <span data-no-i18n>${esc(x.title)}</span></label><input type="checkbox" id="ref${i}" data-ref="${i}" ${x.duplicate ? 'disabled' : 'checked'}></td>
+          <td><span data-no-i18n>${esc(x.title)}</span>${x.duplicate ? ` <span class="chip">Já existe: <a href="#/doc/${x.duplicate.id}" target="_blank" rel="noopener">abrir</a></span>` : ''}</td><td>${esc(x.authors.slice(0, 3).join('; '))}${x.authors.length > 3 ? '…' : ''}</td><td>${esc(x.date)}</td><td>${esc(x.nature)}</td></tr>`).join('')}</tbody></table></div>
       <div class="grid2" style="margin-top:12px"><div class="field"><label for="refTag">Etiqueta a aplicar</label><input id="refTag" value="referência" maxlength="60"></div>
         <div class="field"><label for="refCol">Juntar numa coleção (opcional)</label><input id="refCol" maxlength="120" placeholder="Nome da coleção"></div></div>
       <div class="actions"><button class="btn primary" id="refGo">Importar as referências escolhidas</button></div><div id="refOut" aria-live="polite"></div>`;
@@ -267,10 +268,10 @@ export default async function uploadView() {
         ${plural(imp.length, 'documento importado', 'documentos importados')}${prev.length + dup.length ? ` · ${plural(prev.length + dup.length, 'já existia e foi ignorado', 'já existiam e foram ignorados')}` : ''}${err.length ? ` · ${plural(err.length, 'ficheiro com problemas', 'ficheiros com problemas')}` : ''}${left ? ` · ${plural(left, 'ainda por importar', 'ainda por importar')}` : ''}.</div>
       ${ocrN ? `<div class="notice info">${plural(ocrN, 'PDF digitalizado está', 'PDF digitalizados estão')} a ser lido(s) por OCR em segundo plano; ficam pesquisáveis aos poucos.</div>` : ''}
       ${imp.some((r) => r.near?.length) ? `<div class="notice warn"><b>${plural(imp.filter((r) => r.near?.length).length, 'documento importado é quase igual', 'documentos importados são quase iguais')}</b> a outro que já tinha. Ficou com a etiqueta «Quase duplicado», para os poder rever (e apagar um deles, se for caso disso).
-        <ul>${imp.filter((r) => r.near?.length).slice(0, 30).map((r) => `<li><a href="#/doc/${r.id}">${esc(r.title)}</a> — ${r.near[0].similarity} % igual a <a href="#/doc/${r.near[0].id}">${esc(r.near[0].title)}</a> · <a href="#/comparar?a=${r.near[0].id}&b=${r.id}">ver diferenças</a></li>`).join('')}</ul>
+        <ul>${imp.filter((r) => r.near?.length).slice(0, 30).map((r) => `<li><a href="#/doc/${r.id}"><span data-no-i18n>${esc(r.title)}</span></a> — ${r.near[0].similarity} % igual a <a href="#/doc/${r.near[0].id}">${esc(r.near[0].title)}</a> · <a href="#/comparar?a=${r.near[0].id}&b=${r.id}">ver diferenças</a></li>`).join('')}</ul>
         <a class="btn sm" href="#/library?${qs({ tagIs: 'Quase duplicado' })}">Ver todos com esta etiqueta</a></div>` : ''}
       ${imp.some((r) => r.noText && !r.ocr) ? `<div class="notice warn">${plural(imp.filter((r) => r.noText && !r.ocr).length, 'documento não tem', 'documentos não têm')} texto pesquisável.</div>` : ''}
-      ${dup.length || err.length ? `<details style="margin-bottom:14px"><summary>Ver pormenores</summary><ul>${dup.map((r) => `<li>${esc(r.rel)} — já existe: <a href="#/doc/${r.duplicateOf.id}">${esc(r.duplicateOf.title)}</a></li>`).join('')}${err.map((r) => `<li>${esc(r.rel)} — ${esc(r.error)}</li>`).join('')}</ul></details>` : ''}
+      ${dup.length || err.length ? `<details style="margin-bottom:14px"><summary>Ver pormenores</summary><ul>${dup.map((r) => `<li>${esc(r.rel)} — já existe: <a href="#/doc/${r.duplicateOf.id}"><span data-no-i18n>${esc(r.duplicateOf.title)}</span></a></li>`).join('')}${err.map((r) => `<li>${esc(r.rel)} — ${esc(r.error)}</li>`).join('')}</ul></details>` : ''}
       <div class="actions">${imp.length && opts.tag ? `<a class="btn primary lg" href="#/library?${qs({ tagIs: opts.tag })}">Rever os documentos importados</a>` : ''}<a class="btn lg" href="#/library?sort=added&order=desc">Ver na biblioteca</a></div>`;
     if (imp.length) toast(`${plural(imp.length, 'documento importado', 'documentos importados')}.`);
   }
@@ -359,7 +360,7 @@ export default async function uploadView() {
     el.className = 'card up-card';
     if (u.error) {
       el.dataset.recusado = '1';
-      el.innerHTML = `<div class="up-head"><h3>${esc(u.fileName)}</h3><span class="status error">Não adicionado</span></div><div class="notice err">${esc(u.error)}</div><button class="btn" data-x>Dispensar</button>`;
+      el.innerHTML = `<div class="up-head"><h3><span data-no-i18n>${esc(u.fileName)}</span></h3><span class="status error">Não adicionado</span></div><div class="notice err">${esc(u.error)}</div><button class="btn" data-x>Dispensar</button>`;
       $('[data-x]', el).onclick = () => el.remove();
       $('#queue').append(el);
       return;
@@ -368,8 +369,8 @@ export default async function uploadView() {
     const marked = { title: !!s.title, author: !!s.author, nature: !!s.nature, date: !!s.date, source: !!s.source, keywords: s.keywords.length > 0, description: !!s.description };
     const flags = [u.duplicate ? 'Já existe na biblioteca' : '', u.near?.length ? 'Quase igual a outro' : '', u.warnings.length ? plural(u.warnings.length, 'aviso', 'avisos') : ''].filter(Boolean);
     el.innerHTML = `
-      <div class="up-head"><h3>${extBadge(u.ext)}${esc(u.fileName)}</h3><span class="status">Por guardar</span></div>
-      <p class="muted up-sub">${fmtSize(u.size)}${u.pages ? ` · ${plural(u.pages, 'página', 'páginas')}` : ''} · ${u.textLength.toLocaleString('pt-PT')} caracteres lidos${flags.length ? ` · <span class="up-flag">${flags.map(esc).join(' · ')}</span>` : ''}</p>
+      <div class="up-head"><h3>${extBadge(u.ext)}<span data-no-i18n>${esc(u.fileName)}</span></h3><span class="status">Por guardar</span></div>
+      <p class="muted up-sub">${fmtSize(u.size)}${u.pages ? ` · ${plural(u.pages, 'página', 'páginas')}` : ''} · ${u.textLength.toLocaleString(locale())} caracteres lidos${flags.length ? ` · <span class="up-flag">${flags.map(esc).join(' · ')}</span>` : ''}</p>
       <dl class="up-basics" data-basics></dl>
       ${u.needsOcr ? '<label class="check"><input type="checkbox" data-ocr checked> Ler o texto por OCR depois de guardar (torna o documento pesquisável)</label>' : ''}
       <div class="msg"></div>
@@ -377,8 +378,8 @@ export default async function uploadView() {
       <div class="up-detail" hidden><div class="up-body">
         <form>${metaFields({ ...s, tags: [], category: '' }, f, { suggested: marked })}</form>
         <div><fieldset class="fset"><legend>Ficheiro</legend>
-          <div class="fileinfo"><span><b>Nome:</b> ${esc(u.fileName)}</span><span><b>Tamanho:</b> ${fmtSize(u.size)}${u.pages ? ` · ${plural(u.pages, 'página', 'páginas')}` : ''}</span>
-          <span><b>Texto lido:</b> ${u.textLength.toLocaleString('pt-PT')} caracteres</span>
+          <div class="fileinfo"><span><b>Nome:</b> <span data-no-i18n>${esc(u.fileName)}</span></span><span><b>Tamanho:</b> ${fmtSize(u.size)}${u.pages ? ` · ${plural(u.pages, 'página', 'páginas')}` : ''}</span>
+          <span><b>Texto lido:</b> ${u.textLength.toLocaleString(locale())} caracteres</span>
           ${s.savedBy || s.fileCreated ? `<span><b>Guardado por:</b> ${esc(s.savedBy || 'não indicado')}${s.fileCreated ? ` · criado em ${esc(fmtDate(s.fileCreated))}` : ''} <span class="muted">(só informação: não é o autor nem a data)</span></span>` : ''}
           ${s.identifiers?.length ? `<span><b>Identificadores detetados:</b> ${s.identifiers.map(esc).join('; ')}</span>` : ''}</div>
           ${s.doi && settings.onlineLookup ? '<div class="actions" style="margin-bottom:8px"><button type="button" class="btn" data-doi>Completar com o DOI (' + esc(s.doi) + ')</button></div>' : ''}
@@ -413,7 +414,7 @@ export default async function uploadView() {
       const dlg = document.createElement('dialog');
       dlg.className = 'wide up-dialog';
       dlg.setAttribute('aria-label', `Detalhes de ${u.fileName}`);
-      dlg.innerHTML = `<h3>Detalhes de «${esc(u.fileName)}»</h3><div class="up-dialog-body"></div><div class="row"><button type="button" class="btn primary" data-ok>Concluído</button></div>`;
+      dlg.innerHTML = `<h3>Detalhes de «<span data-no-i18n>${esc(u.fileName)}</span>»</h3><div class="up-dialog-body"></div><div class="row"><button type="button" class="btn primary" data-ok>Concluído</button></div>`;
       $('.up-dialog-body', dlg).append(body);
       document.body.append(dlg);
       dlg.addEventListener('close', () => { detail.append(body); dlg.remove(); summarize(); });
@@ -428,11 +429,11 @@ export default async function uploadView() {
       cards.delete(el); alertsByCard.delete(el); el.remove(); updateSaveBar(); refreshSteps();
     };
     const alertHtml = [
-      u.duplicate ? `<div class="notice warn">Este ficheiro parece já existir na biblioteca: <a href="#/doc/${u.duplicate.id}" target="_blank" rel="noopener">${esc(u.duplicate.title)}</a>. Pode guardá-lo na mesma ou removê-lo da lista, no passo 3.</div>` : '',
+      u.duplicate ? `<div class="notice warn">Este ficheiro parece já existir na biblioteca: <a href="#/doc/${u.duplicate.id}" target="_blank" rel="noopener"><span data-no-i18n>${esc(u.duplicate.title)}</span></a>. Pode guardá-lo na mesma ou removê-lo da lista, no passo 3.</div>` : '',
       u.near?.length ? `<div class="notice warn">${nearChip(u.near, 'upload')} O texto é quase igual ao de um documento já guardado. Passe o rato sobre a etiqueta para ver detalhes.</div>` : '',
       ...u.warnings.map((w) => `<div class="notice warn">${esc(w)}</div>`),
     ].join('');
-    alertsByCard.set(el, { html: alertHtml ? `<div class="alertgroup"><h4>${esc(u.fileName)}</h4>${alertHtml}</div>` : '' });
+    alertsByCard.set(el, { html: alertHtml ? `<div class="alertgroup"><h4><span data-no-i18n>${esc(u.fileName)}</span></h4>${alertHtml}</div>` : '' });
     cards.set(el, { u, form, saved: false, edit });
     $('#queue').append(el);
   }

@@ -12,7 +12,7 @@ export default async function processo({ params, live }) {
   for (const d of docs) byType.set(d.piece || d.nature || 'Sem classificação', (byType.get(d.piece || d.nature || 'Sem classificação') || 0) + 1);
   const row = (d) => `<tr><td style="white-space:nowrap">${d.date ? esc(fmtDate(d.date)) : '<span class="muted">sem data</span>'}</td>
     <td>${d.piece ? `<span class="chip nature">${esc(d.piece)}</span>` : d.nature ? `<span class="muted">${esc(d.nature)}</span>` : ''}</td>
-    <td><a class="doc-title" href="#/doc/${d.id}">${esc(d.title)}</a></td></tr>`;
+    <td><a class="doc-title" href="#/doc/${d.id}"><span data-no-i18n>${esc(d.title)}</span></a></td></tr>`;
   view.innerHTML = `
     <div class="page-head"><div><h1>Processo ${esc(n)}</h1><p>${plural(r.total, 'documento', 'documentos')} desta biblioteca${byType.size ? ': ' + [...byType].map(([k, c]) => `${c} ${esc(k.toLowerCase())}`).join(', ') : ''}.</p></div>
       <div class="actions"><button class="btn primary" id="mkCol" ${docs.length ? '' : 'disabled'}>Criar coleção com este processo</button><a class="btn" href="#/library?${qs({ processo: n })}">Ver na biblioteca</a></div></div>

@@ -32,7 +32,7 @@ export default async function excerpts({ params, live }) {
     ${list.length ? list.map((x) => `<article class="result excerpt" data-id="${x.id}">
         ${catChip(x.color)}<blockquote>“${esc(x.quote)}”</blockquote>
         ${x.note ? `<p class="snip"><b>Comentário:</b> ${esc(x.note)}</p>` : ''}
-        <div class="r-meta"><a href="#/doc/${x.docId}${x.page ? '?page=' + x.page : ''}">${esc(x.title)}</a>${x.page ? `<span>· p. ${x.page}</span>` : ''}${x.author ? `<span>· ${esc(x.author)}</span>` : ''}${x.date ? `<span>· ${esc(fmtDate(x.date))}</span>` : ''}<span class="muted">· guardado a ${esc(fmtTs(x.createdAt))}</span></div>
+        <div class="r-meta"><a href="#/doc/${x.docId}${x.page ? '?page=' + x.page : ''}"><span data-no-i18n>${esc(x.title)}</span></a>${x.page ? `<span>· p. ${x.page}</span>` : ''}${x.author ? `<span>· ${esc(x.author)}</span>` : ''}${x.date ? `<span>· ${esc(fmtDate(x.date))}</span>` : ''}<span class="muted">· guardado a ${esc(fmtTs(x.createdAt))}</span></div>
         <div class="actions"><button class="btn sm" data-copy="${x.id}">Copiar com citação</button>
           <a class="btn sm" href="#/doc/${x.docId}${x.page ? '?page=' + x.page : ''}">Abrir no documento</a>
           <button class="btn sm" data-similar="${x.id}" title="Procura passagens parecidas nos outros documentos, por palavras e, se estiver ligada, por significado">Onde mais aparece</button>
@@ -57,7 +57,7 @@ export default async function excerpts({ params, live }) {
     try { r = await api(`/annotations/${b.dataset.similar}/similar`); } catch (e) { toast(e.message, true); return; }
     // ao abrir, o documento assinala onde aparecem as palavras mais características do excerto (e abre na página certa)
     const chave = [...new Set(String(byId(b.dataset.similar).quote).toLowerCase().match(/\p{L}{5,}/gu) || [])].slice(0, 5).join(' ');
-    const link = (x) => `<a href="#/doc/${x.docId}?${new URLSearchParams({ ...(x.page ? { page: x.page } : {}), ...(chave ? { q: chave } : {}), ...(x.phrase ? { frase: x.phrase } : {}) })}" data-close>${esc(x.title)}</a>${x.page ? ` <span class="muted">· p. ${x.page}</span>` : ''}`;
+    const link = (x) => `<a href="#/doc/${x.docId}?${new URLSearchParams({ ...(x.page ? { page: x.page } : {}), ...(chave ? { q: chave } : {}), ...(x.phrase ? { frase: x.phrase } : {}) })}" data-close><span data-no-i18n>${esc(x.title)}</span></a>${x.page ? ` <span class="muted">· p. ${x.page}</span>` : ''}`;
     const byWords = r.words.length ? `<ul class="plain">${r.words.map((x) => `<li>${link(x)}<br><span class="snip">${x.snippet}</span></li>`).join('')}</ul>` : '<p class="muted">Nenhum outro documento usa estas palavras.</p>';
     const bySense = r.sense === null ? '<p class="muted">A pesquisa por significado está desligada. Pode ativá-la em Manutenção.</p>'
       : r.senseError ? `<p class="muted">${esc(r.senseError)}</p>`

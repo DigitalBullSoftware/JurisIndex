@@ -93,3 +93,16 @@ test('inglês: os textos fixos das páginas (todos os botões, dicas e mensagens
   }
   assert.deepEqual(sem, [], 'textos das páginas sem tradução para inglês:\n' + sem.join('\n'));
 });
+
+test('inglês: percentagens e contagens usam a escrita inglesa', () => {
+  // o mesmo caminho de tradução que a interface usa (public/i18n.js)
+  const tr = (t) => {
+    if (WORDS[t] !== undefined) return WORDS[t];
+    for (const [re, fn] of PATTERNS) { const m = re.exec(t); if (m) { const r = fn(m, tr); if (r) return r; } }
+    return t;
+  };
+  assert.equal(tr('Quase duplicado · 98 %'), 'Near duplicate · 98%');
+  assert.equal(tr('0 %'), '0%');
+  assert.equal(tr('6 KB · 5,440 caracteres pesquisáveis'), '6 KB · 5,440 searchable characters');
+  assert.equal(tr('Nota guardada às 14:05.'), 'Note saved at 14:05.');
+});

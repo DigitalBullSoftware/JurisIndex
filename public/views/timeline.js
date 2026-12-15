@@ -14,8 +14,8 @@ export default async function timeline({ params, live }) {
   const dated = items.filter((i) => i.date).sort((a, b) => a.date.localeCompare(b.date) || (a.kind === 'doc' ? -1 : 1));
   const undated = items.filter((i) => !i.date);
   const card = (i) => i.kind === 'doc'
-    ? `<a class="tl-card" href="#/doc/${i.d.id}"><span class="tl-k">Documento</span><b>${esc(i.d.title)}</b><span class="m">${extBadge ? '' : ''}${[i.d.nature, i.d.author, i.d.tribunal].filter(Boolean).map(esc).join(' · ')}</span></a>`
-    : `<a class="tl-card tl-dl ${i.x.done ? 'is-done' : ''}" href="#/prazos"><span class="tl-k">${esc(i.x.kind)}${i.x.done ? ' (cumprido)' : ''}</span><b>${esc(i.x.title)}</b>${i.x.note ? `<span class="m">${esc(i.x.note)}</span>` : ''}</a>`;
+    ? `<a class="tl-card" href="#/doc/${i.d.id}"><span class="tl-k">Documento</span><b><span data-no-i18n>${esc(i.d.title)}</span></b><span class="m">${extBadge ? '' : ''}${[i.d.nature, i.d.author, i.d.tribunal].filter(Boolean).map(esc).join(' · ')}</span></a>`
+    : `<a class="tl-card tl-dl ${i.x.done ? 'is-done' : ''}" href="#/prazos"><span class="tl-k">${esc(i.x.kind)}${i.x.done ? ' (cumprido)' : ''}</span><b><span data-no-i18n>${esc(i.x.title)}</span></b>${i.x.note ? `<span class="m">${esc(i.x.note)}</span>` : ''}</a>`;
   let lastYear = '';
   const rows = dated.map((i) => {
     const y = i.date.slice(0, 4);

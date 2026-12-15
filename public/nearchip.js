@@ -19,7 +19,7 @@ export function nearChip(list, ctx = 'doc') {
       <b>Quase duplicado</b>
       <span class="tipp">${what} tem o texto ${top.similarity} % igual ao de ${list.length === 1 ? 'outro documento já guardado' : 'outros documentos já guardados'}. Não é uma cópia exata (o ficheiro é diferente), mas o conteúdo é quase o mesmo.</span>
       <span class="tipp"><b>Pode ser:</b> outra versão do mesmo texto, uma cópia com pequenas alterações, ou o mesmo artigo obtido de outra fonte ou noutro formato.</span>
-      <ul class="tiplist">${list.map((n) => `<li><a href="#/doc/${n.id}" ${ctx === 'upload' ? 'target="_blank" rel="noopener"' : ''}>${esc(n.title)}</a> <span class="muted">${n.similarity} %${n.date ? ' · ' + esc(fmtDate(n.date)) : ''}</span></li>`).join('')}</ul>
+      <ul class="tiplist">${list.map((n) => `<li><a href="#/doc/${n.id}" ${ctx === 'upload' ? 'target="_blank" rel="noopener"' : ''}><span data-no-i18n>${esc(n.title)}</span></a> <span class="muted">${n.similarity} %${n.date ? ' · ' + esc(fmtDate(n.date)) : ''}</span></li>`).join('')}</ul>
       <span class="tipp"><b>O que fazer:</b> abra os dois e compare-os. Se forem o mesmo documento, guarde só a melhor versão${ctx === 'upload' ? ' (pode remover este da lista)' : ' (em «Duplicados» pode manter só uma)'}. Se forem versões diferentes, guarde ambos e use as etiquetas para os distinguir.</span>
     </span>
   </span>`;

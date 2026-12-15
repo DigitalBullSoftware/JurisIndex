@@ -22,7 +22,7 @@ function calendar(list, mes, hol) {
     if (!d) return '<td class="empty"></td>';
     const iso = `${mes}-${String(d).padStart(2, '0')}`, wd = (lead + d - 1) % 7, items = by.get(iso) || [];
     return `<td class="${[wd > 4 ? 'we' : '', hol[iso] ? 'hol' : '', iso === t ? 'today' : ''].join(' ')}"><div class="dn"><button type="button" class="daynew" data-newday="${iso}" aria-label="Novo prazo em ${d} de ${MESES[m - 1]}${hol[iso] ? ' (' + esc(hol[iso]) + ')' : ''}">${d}</button>${hol[iso] ? `<span class="hn">${esc(hol[iso])}</span>` : ''}</div>
-      ${items.length ? `<ul>${items.map((x) => `<li><button type="button" class="calitem ${x.done ? 'done' : iso < t ? 'overdue' : ''}" data-edit="${x.id}" title="${esc(x.kind)}: ${esc(x.title)}">${x.done ? '✓ ' : ''}${esc(x.title)}</button></li>`).join('')}</ul>` : ''}</td>`;
+      ${items.length ? `<ul>${items.map((x) => `<li><button type="button" class="calitem ${x.done ? 'done' : iso < t ? 'overdue' : ''}" data-edit="${x.id}" title="${esc(x.kind)}: ${esc(x.title)}">${x.done ? '✓ ' : ''}<span data-no-i18n>${esc(x.title)}</span></button></li>`).join('')}</ul>` : ''}</td>`;
   };
   const rows = Array.from({ length: cells.length / 7 }, (_, r) => `<tr>${cells.slice(r * 7, r * 7 + 7).map(cell).join('')}</tr>`).join('');
   const inMonth = list.filter((x) => x.date.startsWith(mes)).length;
@@ -44,9 +44,9 @@ export default async function deadlines({ params, live }) {
   const row = (x) => {
     const n = daysTo(x.date);
     const cls = x.done ? '' : n < 0 ? 'overdue' : n <= 7 ? 'soon' : '';
-    return `<div class="item rowitem dl ${cls}" data-vt="dl${x.id}"><div class="grow"><div class="t">${x.done ? '<s>' : ''}${esc(x.title)}${x.done ? '</s>' : ''}</div>
+    return `<div class="item rowitem dl ${cls}" data-vt="dl${x.id}"><div class="grow"><div class="t">${x.done ? '<s>' : ''}<span data-no-i18n>${esc(x.title)}</span>${x.done ? '</s>' : ''}</div>
       <div class="m"><b>${esc(fmtDate(x.date))}</b> (${WEEK[new Date(x.date + 'T12:00:00').getDay()]}) · ${esc(x.kind)}${x.done ? ' · concluído' : ' · ' + when(x.date, x.kind)}
-      ${x.docId ? ` · <a href="#/doc/${x.docId}">${esc(x.docTitle)}</a>` : ''}${x.collectionName ? ' · ' + esc(x.collectionName) : ''}${x.note ? ' · ' + esc(x.note) : ''}</div></div>
+      ${x.docId ? ` · <a href="#/doc/${x.docId}"><span data-no-i18n>${esc(x.docTitle)}</span></a>` : ''}${x.collectionName ? ' · ' + esc(x.collectionName) : ''}${x.note ? ' · ' + esc(x.note) : ''}</div></div>
       <button class="btn sm" data-done="${x.id}" data-v="${x.done ? 0 : 1}">${x.done ? 'Reabrir' : 'Marcar como cumprido'}</button>
       <button class="btn sm" data-edit="${x.id}" aria-label="Editar ${esc(x.title)}">Editar</button>
       <button class="btn sm danger" data-del="${x.id}" aria-label="Apagar ${esc(x.title)}">Apagar</button></div>`;

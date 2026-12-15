@@ -10,7 +10,7 @@ function timelineItems(list, t) {
   const mark = `<li class="audtoday"><span>Hoje, ${esc(fmtDate(t))}</span></li>`;
   const out = list.map((x) => {
     const before = !marked && x.date >= t ? (marked = true, mark) : '';
-    return `${before}<li class="${x.kind === 'Documento' ? 'tl-doc' : 'tl-dl'}"><b>${esc(fmtDate(x.date))}</b> · ${esc(x.kind)}: ${esc(x.title)}${x.detail ? ` <span class="muted">(${esc(x.detail)})</span>` : ''}</li>`;
+    return `${before}<li class="${x.kind === 'Documento' ? 'tl-doc' : 'tl-dl'}"><b>${esc(fmtDate(x.date))}</b> · ${esc(x.kind)}: <span data-no-i18n>${esc(x.title)}</span>${x.detail ? ` <span class="muted">(${esc(x.detail)})</span>` : ''}</li>`;
   });
   return out.join('') + (marked ? '' : mark);
 }
@@ -34,7 +34,7 @@ export default async function audiencia({ params, live }) {
   const nextUp = open.filter((d) => d.date >= t), late = open.filter((d) => d.date < t);
   const recent = [...p.docs].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 8);
   const shown = p.excerpts.filter((e) => cats.has(catOf(e.color)));
-  const dl = (d) => `<li class="${d.date < t ? 'late' : ''}"><b>${esc(fmtDate(d.date))}</b> · ${esc(d.title)} <span class="muted">(${esc(d.kind)}${d.docTitle ? ' · ' + esc(d.docTitle) : ''})</span>${d.date < t ? ' <span class="badge-late">em atraso</span>' : ''}</li>`;
+  const dl = (d) => `<li class="${d.date < t ? 'late' : ''}"><b>${esc(fmtDate(d.date))}</b> · <span data-no-i18n>${esc(d.title)}</span> <span class="muted">(${esc(d.kind)}${d.docTitle ? ' · ' + esc(d.docTitle) : ''})</span>${d.date < t ? ' <span class="badge-late">em atraso</span>' : ''}</li>`;
 
   view.innerHTML = `<div class="aud" id="aud">
     <div class="page-head noprint"><div><h1>Audiência: ${esc(p.collection.name)}</h1>${p.collection.description ? `<p>${esc(p.collection.description)}</p>` : ''}</div>
@@ -48,13 +48,13 @@ export default async function audiencia({ params, live }) {
     <section class="audsec" aria-labelledby="aud-t"><h2 id="aud-t">Cronologia do processo</h2>
       ${p.timeline.length ? `<ol class="audlist audtl">${timelineItems(p.timeline, t)}</ol>${p.undated ? `<p class="hint">${plural(p.undated, 'documento sem data não aparece', 'documentos sem data não aparecem')} aqui.</p>` : ''}` : '<p class="muted">Nenhum documento ou prazo com data. Preencha a data na ficha de cada documento.</p>'}</section>
     <section class="audsec" aria-labelledby="aud-d"><h2 id="aud-d">Documentos mais recentes <span class="muted">(${p.docs.length} no total)</span></h2>
-      ${recent.length ? `<ol class="audlist">${recent.map((d) => `<li><a href="#/doc/${d.id}"><b>${esc(d.title)}</b></a> <span class="muted">${esc([d.nature, d.tribunal, d.date && fmtDate(d.date)].filter(Boolean).join(' · '))}</span></li>`).join('')}</ol>` : '<p class="muted">A coleção não tem documentos.</p>'}</section>
+      ${recent.length ? `<ol class="audlist">${recent.map((d) => `<li><a href="#/doc/${d.id}"><b><span data-no-i18n>${esc(d.title)}</span></b></a> <span class="muted">${esc([d.nature, d.tribunal, d.date && fmtDate(d.date)].filter(Boolean).join(' · '))}</span></li>`).join('')}</ol>` : '<p class="muted">A coleção não tem documentos.</p>'}</section>
     <section class="audsec" aria-labelledby="aud-e"><h2 id="aud-e">Passagens marcadas <span class="muted">(${shown.length})</span></h2>
       ${Object.entries(CATS).filter(([c]) => cats.has(c)).map(([c, l]) => {
         const xs = shown.filter((e) => catOf(e.color) === c);
         return xs.length ? `<h3>${catChip(c)} ${l}</h3>${xs.map((e) => `<blockquote class="audq">“${esc(e.quote)}”<footer><a href="#/doc/${e.docId}${e.page ? '?page=' + e.page : ''}">${esc(e.doc)}${e.page ? ', p. ' + e.page : ''}</a>${e.note ? ' — ' + esc(e.note) : ''}</footer></blockquote>`).join('')}` : '';
       }).join('') || '<p class="muted">Ainda não marcou passagens nestas categorias. Na ficha de um documento, realce o texto e escolha a categoria.</p>'}</section>
-    ${p.decisions.length ? `<section class="audsec" aria-labelledby="aud-x"><h2 id="aud-x">Decisões</h2><table class="docs"><thead><tr><th>Decisão</th><th>Tribunal</th><th>Data</th><th>Questão e sentido</th></tr></thead><tbody>${p.decisions.map((d) => `<tr><td><a href="#/doc/${d.id}">${esc(d.title)}</a></td><td>${esc(d.tribunal)}</td><td>${esc(fmtDate(d.date))}</td><td>${d.outcome ? `<b>${esc(d.outcome)}.</b> ` : ''}${esc(d.question)}</td></tr>`).join('')}</tbody></table></section>` : ''}
+    ${p.decisions.length ? `<section class="audsec" aria-labelledby="aud-x"><h2 id="aud-x">Decisões</h2><table class="docs"><thead><tr><th>Decisão</th><th>Tribunal</th><th>Data</th><th>Questão e sentido</th></tr></thead><tbody>${p.decisions.map((d) => `<tr><td><a href="#/doc/${d.id}"><span data-no-i18n>${esc(d.title)}</span></a></td><td>${esc(d.tribunal)}</td><td>${esc(fmtDate(d.date))}</td><td>${d.outcome ? `<b>${esc(d.outcome)}.</b> ` : ''}${esc(d.question)}</td></tr>`).join('')}</tbody></table></section>` : ''}
     ${p.cited.length ? `<section class="audsec" aria-labelledby="aud-c"><h2 id="aud-c">Normas mais citadas</h2><p>${p.cited.slice(0, 12).map((c) => `${esc(c.label)} (${c.n})`).join(' · ')}</p></section>` : ''}
     ${withNotes && p.notes.length ? `<section class="audsec" aria-labelledby="aud-n"><h2 id="aud-n">Notas privadas</h2><ul class="audlist">${p.notes.map((n) => `<li><b>${esc(n.doc)}${n.page ? ', p. ' + n.page : ''}:</b> ${esc(n.text)}</li>`).join('')}</ul></section>` : ''}
   </div>`;

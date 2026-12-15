@@ -24,7 +24,7 @@ export default async function bibliography({ params, live }) {
       <label class="sr" for="bbStyle">Estilo</label><select id="bbStyle">${Object.entries(STYLES).map(([k, v]) => `<option value="${k}" ${k === style ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
       <button class="btn primary">Atualizar</button></form>
     <div class="actions noprint" style="margin-bottom:18px"><button class="btn" id="bbPrint">Imprimir ou guardar em PDF</button><button class="btn" id="bbCopy">Copiar tudo</button><button class="btn" id="bbDocx">Descarregar para o Word (.docx)</button></div>
-    <section class="card bibsheet"><h2>${esc(data.title)}</h2><ol class="biblist">${data.entries.map((e) => `<li>${esc(e)}</li>`).join('')}</ol></section>`;
+    <section class="card bibsheet"><h2><span data-no-i18n>${esc(data.title)}</span></h2><ol class="biblist">${data.entries.map((e) => `<li>${esc(e)}</li>`).join('')}</ol></section>`;
   $('#bbForm').onsubmit = (e) => {
     e.preventDefault();
     rememberStyle($('#bbStyle').value);

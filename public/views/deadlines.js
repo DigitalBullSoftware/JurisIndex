@@ -1,4 +1,5 @@
 import { view, $, $$, esc, plural, api, jsonOpts, confirmDlg, toast, refresh, fmtDate, download } from '../core.js';
+import { getLang } from '../i18n.js';
 import { deadlineDialog } from '../components.js';
 import { bindListKeys, press } from '../listkeys.js';
 
@@ -71,7 +72,7 @@ export default async function deadlines({ params, live }) {
 
   bindListKeys({ hash: '#/prazos', rows: () => $$('.item.dl'), actions: { x: (r) => press(r, '[data-done]'), e: (r) => press(r, '[data-edit]'), o: (r) => press(r, 'a[href^="#/doc/"]') } });
   const act = async (fn, msg) => { try { await fn(); if (msg) toast(msg); refresh(); } catch (e) { toast(e.message, true); } };
-  $('#icsDl').onclick = () => download('/api/deadlines.ics');
+  $('#icsDl').onclick = () => download('/api/deadlines.ics?lang=' + getLang());
   if ($('#winRem')) $('#winRem').onchange = (e) => act(() => api('/reminders', jsonOpts('PUT', { enabled: e.target.checked })), e.target.checked ? 'Aviso diário ativado.' : 'Aviso diário desativado.');
   $('#newDl').onclick = async () => { const v = await deadlineDialog(); if (v) act(() => api('/deadlines', jsonOpts('POST', v)), 'Prazo guardado.'); };
   $$('[data-done]').forEach((b) => (b.onclick = () => act(() => api(`/deadlines/${b.dataset.done}/done`, jsonOpts('PUT', { done: b.dataset.v === '1' })))));

@@ -1388,3 +1388,42 @@ test('interface: em inglês as linhas compostas (prazos com coleção e página 
   assert.equal(pt, '1,5 MB', 'em português a vírgula decimal mantém-se');
   await c.close();
 });
+
+test('interface: em inglês as linhas de resultados, os cartões iniciais e o histórico de alterações saem em inglês, com os dados do utilizador intactos', { skip, timeout: 120000 }, async () => {
+  const J = { 'content-type': 'application/json' };
+  const f = new FormData();
+  f.append('files', new Blob([Buffer.from('Acórdão sobre usucapião e posse de boa-fé do prédio rústico. '.repeat(30), 'utf8')]), 'usucapiao.txt');
+  const u = (await (await fetch(base + '/api/uploads', { method: 'POST', body: f })).json())[0];
+  const doc = await (await fetch(base + '/api/documents', { method: 'POST', headers: J, body: JSON.stringify({ uploadId: u.uploadId, ...u.suggestions, title: 'Acórdão da usucapião', nature: 'Jurisprudência', tribunal: 'Tribunal da Relação de Évora', author: 'Maria Helena Antunes', date: '2021-03-14' }) })).json();
+  await fetch(`${base}/api/documents/${doc.id}/field`, { method: 'PATCH', headers: J, body: JSON.stringify({ field: 'nature', value: 'Parecer' }) });
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'pt-PT' });
+  await c.addInitScript(() => { try { localStorage.setItem('jurisindex.lang', 'en'); } catch { /* quadros isolados não têm armazenamento */ } });
+  const page = await c.newPage();
+  const texto = () => page.evaluate(() => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const r = []; let n;
+    while ((n = w.nextNode())) { const p = n.parentElement; if (p && !p.closest('[data-no-i18n], script, style')) r.push(n.nodeValue.replace(/\s+/g, ' ').trim()); }
+    return r.filter(Boolean).join(' | ');
+  });
+  // resultados da pesquisa
+  await page.goto(`${base}/#/library?q=usucapi%C3%A3o`);
+  await page.waitForFunction(() => /Opinion/.test(document.body.innerText), null, { timeout: 15000 });
+  let t = await texto();
+  assert.match(t, /Opinion/);
+  assert.match(t, /Maria Helena Antunes/, 'o nome do autor mantém-se');
+  assert.doesNotMatch(t, /\bParecer\b/, 'a natureza não fica em português');
+  // cartões da página inicial
+  await page.goto(`${base}/#/`);
+  await page.waitForFunction(() => /Opinion|Recent|recent/.test(document.body.innerText), null, { timeout: 15000 });
+  t = await texto();
+  assert.doesNotMatch(t, /\b(Natureza|Jurisprudência|Legislação|adicionados|guardados)\b/, 'a página inicial não deixa vocabulário em português: ' + t.slice(0, 300));
+  // histórico de alterações da ficha
+  await page.goto(`${base}/#/doc/${doc.id}`);
+  await page.waitForSelector('#histBox', { state: 'attached', timeout: 15000 });
+  await page.evaluate(() => { document.querySelector('#histBox').open = true; });
+  await page.waitForFunction(() => /Type|Nature/.test(document.querySelector('#histBody')?.innerText || ''), null, { timeout: 15000 });
+  const h = (await page.locator('#histBody').innerText()).replace(/\s+/g, ' ');
+  assert.doesNotMatch(h, /\b(Natureza|de|para)\b/, 'o histórico traduz os nomes dos campos: ' + h);
+  assert.match(h, /Case law|Jurisprudência/, 'os valores antigos aparecem');
+  await c.close();
+});

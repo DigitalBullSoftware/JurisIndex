@@ -64,6 +64,13 @@ test('prazos: exportação .ics válida, com alarme e texto escapado', async () 
   assert.ok(t.split('\r\n').every((l) => Buffer.byteLength(l) <= 80), 'linhas dobradas');
 });
 
+test('prazos: o calendário .ics sai em inglês com a interface em inglês', async () => {
+  const t = await (await fetch(base + '/api/deadlines.ics?lang=en')).text();
+  assert.match(t, /X-WR-CALNAME:JurisIndex deadlines/);
+  assert.match(t, /SUMMARY:deadline: Contestação/);
+  assert.doesNotMatch(t, /SUMMARY:prazo:/);
+});
+
 test('lembrete diário: lê só os prazos a chegar ou já terminados', () => {
   const dbFile = path.join(DATA, 'jurisindex.db');
   const l = dueDeadlines(dbFile, '2030-05-16'); // 4 dias antes: dentro da janela de 5
@@ -92,6 +99,8 @@ test('PDF com realces: desenha as zonas e cria comentários, sem alterar o origi
   assert.equal(annots.size(), 1, 'um comentário');
   const sem = await PdfLib.load(Buffer.from(await (await fetch(base + `/api/documents/${doc.id}/annotated.pdf?legenda=0`)).arrayBuffer()));
   assert.equal(sem.getPageCount(), 2, 'sem legenda');
+  const en = await fetch(base + `/api/documents/${doc.id}/annotated.pdf?lang=en`);
+  assert.match(en.headers.get('content-disposition'), /with%20highlights/, 'o nome do ficheiro segue a língua');
   assert.ok(Buffer.from(await (await fetch(base + `/api/documents/${doc.id}/file`)).arrayBuffer()).equals(await pdfBufferSame(doc.id)), 'o original não muda');
 });
 async function pdfBufferSame(id) {

@@ -75,12 +75,12 @@ export function mountExtra2(app, c) {
   };
   app.get('/api/deadlines.ics', (req, res) => {
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JurisIndex//Prazos//PT', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Prazos JurisIndex'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//JurisIndex//Prazos//${langOf(req) === 'en' ? 'EN' : 'PT'}`, 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${langOf(req) === 'en' ? 'JurisIndex deadlines' : 'Prazos JurisIndex'}`];
     for (const d of store.listDeadlines({ done: false })) {
       const day = d.date.replace(/-/g, '');
       const next = new Date(Date.parse(d.date + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10).replace(/-/g, '');
       lines.push('BEGIN:VEVENT', `UID:prazo-${d.id}@jurisindex`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next}`,
-        icsFold(`SUMMARY:${icsText(`${d.kind}: ${d.title}`)}`), ...(d.note || d.docTitle ? [icsFold(`DESCRIPTION:${icsText([d.docTitle, d.note].filter(Boolean).join(' - '))}`)] : []),
+        icsFold(`SUMMARY:${icsText(`${strings(langOf(req)).voc(d.kind)}: ${d.title}`)}`), ...(d.note || d.docTitle ? [icsFold(`DESCRIPTION:${icsText([d.docTitle, d.note].filter(Boolean).join(' - '))}`)] : []),
         'TRANSP:TRANSPARENT');
       if (d.remindDays > 0) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', icsFold(`DESCRIPTION:${icsText(d.title)}`), `TRIGGER:-P${d.remindDays}D`, 'END:VALARM');
       lines.push('END:VEVENT');
@@ -114,8 +114,8 @@ export function mountExtra2(app, c) {
     const drawings = store.listDrawings(id);
     if (!anns.length && !drawings.length) throw httpErr(400, 'Este documento ainda não tem realces, comentários nem desenhos.');
     let out;
-    try { out = await annotatePdf(await fs.readFile(path.join(FILES_DIR, row.stored_name)), anns, drawings, { legend: req.query.legenda !== '0' }); } catch (e) { throw httpErr(422, 'Não foi possível criar o PDF com realces. Se o PDF estiver protegido, não é possível.'); }
-    const name = row.file_name.replace(/\.pdf$/i, '') + ' (com realces).pdf';
+    try { out = await annotatePdf(await fs.readFile(path.join(FILES_DIR, row.stored_name)), anns, drawings, { legend: req.query.legenda !== '0', lang: langOf(req) }); } catch (e) { throw httpErr(422, 'Não foi possível criar o PDF com realces. Se o PDF estiver protegido, não é possível.'); }
+    const name = row.file_name.replace(/\.pdf$/i, '') + strings(langOf(req)).annotatedSuffix;
     res.set({ 'content-type': 'application/pdf', 'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(name)}` }).send(Buffer.from(out.bytes));
   }));
 

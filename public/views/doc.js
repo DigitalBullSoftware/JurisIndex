@@ -106,7 +106,7 @@ export default async function docView({ params, args, live }) {
     $('#bCite').onclick = () => citeDialog(d);
     if ($('#bParas')) $('#bParas').onclick = () => setParaMode(!paraMode);
     $('#bShare').onclick = () => download('/api/share/export?' + qs({ ids: id, name: d.title }));
-    if ($('#bAnnPdf')) $('#bAnnPdf').onclick = () => download(`/api/documents/${id}/annotated.pdf`);
+    if ($('#bAnnPdf')) $('#bAnnPdf').onclick = () => download(`/api/documents/${id}/annotated.pdf?lang=${getLang()}`);
     const setFocus = (on) => {
       document.body.classList.toggle('focus-read', on);
       $('#bFocus')?.setAttribute('aria-pressed', String(on));

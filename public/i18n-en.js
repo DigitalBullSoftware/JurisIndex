@@ -690,3 +690,27 @@ PATTERNS.unshift(
 );
 Object.assign(WORDS, { 'Não adicionado': 'Not added', 'Dispensar': 'Dismiss' });
 PATTERNS.unshift([/^(\d+) ficheiros? não adicionados?$/, (m) => `${m[1]} ${m[1] === '1' ? 'file' : 'files'} not added`]);
+Object.assign(WORDS, {
+  'Demasiados ficheiros de uma só vez.': 'Too many files at once.',
+  'Erro no carregamento.': 'Upload error.',
+  'Ocorreu um problema inesperado. Tente novamente; se persistir, reinicie a aplicação.': 'An unexpected problem occurred. Try again; if it persists, restart the application.',
+});
+PATTERNS.unshift([/^O ficheiro excede o limite de (\d+) MB\.$/, (m) => `The file exceeds the ${m[1]} MB limit.`]);
+Object.assign(WORDS, {
+  'O ficheiro ou a pasta não existe.': 'The file or folder does not exist.',
+  'Sem permissão para aceder a esse local.': 'You do not have permission to access that location.',
+  'Não há espaço livre suficiente no disco.': 'There is not enough free space on the disk.',
+  'O ficheiro está a ser usado por outro programa.': 'The file is being used by another program.',
+  'O caminho indicado não é uma pasta.': 'The path given is not a folder.',
+  'Esse ficheiro ou pasta já existe.': 'That file or folder already exists.',
+  'Há demasiados ficheiros abertos. Feche outros programas e tente de novo.': 'Too many files are open. Close other programs and try again.',
+  'O destino só permite leitura.': 'The destination is read-only.',
+  'O caminho é demasiado longo. Escolha uma pasta mais perto da raiz do disco.': 'The path is too long. Choose a folder closer to the root of the drive.',
+  'O nome ou o caminho contém carateres que não são permitidos.': 'The name or path contains characters that are not allowed.',
+  'Falhou a leitura ou a escrita no disco. Verifique se a unidade continua ligada.': 'Reading or writing to the disk failed. Check that the drive is still connected.',
+  'A unidade indicada não está disponível.': 'The drive given is not available.',
+  'O caminho indicado é uma pasta, não um ficheiro.': 'The path given is a folder, not a file.',
+  'A pasta não está vazia.': 'The folder is not empty.',
+  'Não foi possível criar a cópia nesse local. O caminho pode ser demasiado longo ou não permitir escrita.': 'The backup could not be created in that location. The path may be too long or may not allow writing.',
+});
+Object.assign(WORDS, { 'Sem permissão para ler essa pasta.': 'You do not have permission to read that folder.' });

@@ -48,5 +48,12 @@ test('inglês: as mensagens de erro do servidor têm tradução', () => {
       if (!traduzido(t)) sem.push(`${f}: ${t}`);
     }
   }
+  // erros do sistema de ficheiros (util.js) e da base de dados
+  const util = fs.readFileSync(path.join(src, 'util.js'), 'utf8');
+  const bloco = util.slice(util.indexOf('const FS_ERRORS'), util.indexOf('/** Aplica'));
+  for (const m of bloco.matchAll(/: '((?:\\.|[^'\\])+)'/g)) if (!traduzido(m[1].replace(/\\'/g, "'"))) sem.push('util.js: ' + m[1]);
+  if (!traduzido('Não foi possível criar a cópia nesse local. O caminho pode ser demasiado longo ou não permitir escrita.')) sem.push('util.js: cópia em caminho longo');
+  // mensagens escolhidas por operadores ternários (o gestor de erros do servidor), que a pesquisa acima não vê
+  for (const t of ['O ficheiro excede o limite de 100 MB.', 'Demasiados ficheiros de uma só vez.', 'Erro no carregamento.', 'Ocorreu um problema inesperado. Tente novamente; se persistir, reinicie a aplicação.']) if (!traduzido(t)) sem.push('server.js: ' + t);
   assert.deepEqual(sem, [], 'erros do servidor sem tradução para inglês:\n' + sem.join('\n'));
 });

@@ -1302,3 +1302,17 @@ test('interface: em inglês o erro de um ficheiro vazio aparece em inglês no ca
   assert.match(await page.locator('.up-card').first().innerText(), /Not added[\s\S]*The file is empty\./);
   await c.close();
 });
+
+test('interface: um ficheiro que o servidor recusa por inteiro (acima do limite) fica num cartão visível, em inglês', { skip, timeout: 60000 }, async () => {
+  const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'pt-PT' });
+  await c.addInitScript(() => { try { localStorage.setItem('jurisindex.lang', 'en'); } catch { /* quadros isolados não têm armazenamento */ } });
+  const page = await c.newPage();
+  await page.route('**/api/uploads', (r) => r.fulfill({ status: 413, contentType: 'application/json', body: JSON.stringify({ error: 'O ficheiro excede o limite de 100 MB.' }) }));
+  await page.goto(`${base}/#/upload`);
+  await page.waitForSelector('#pick', { state: 'attached' });
+  await page.setInputFiles('#pick', { name: 'enorme.txt', mimeType: 'text/plain', buffer: Buffer.from('conteúdo') });
+  await page.waitForSelector('.up-card .notice.err', { state: 'visible', timeout: 15000 });
+  assert.ok(await page.locator('#step3').evaluate((d) => d.open), 'o passo 3 devia abrir-se');
+  assert.match(await page.locator('.up-card').first().innerText(), /Not added[\s\S]*exceeds the 100 MB limit/);
+  await c.close();
+});

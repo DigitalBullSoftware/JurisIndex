@@ -317,7 +317,7 @@ export default async function uploadView() {
           for (const u of res) { addCard(u, facets); shown++; }
           updateSaveBar();
           refreshSteps(true);
-        } catch (e) { failed++; toast(`${file.name}: ${e.message}`, true); }
+        } catch (e) { failed++; addCard({ fileName: file.name, error: e.message }); updateSaveBar(); refreshSteps(true); }
         stopWatch();
         details.delete(i);
         state[i] = 1; done++;

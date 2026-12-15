@@ -92,6 +92,9 @@ const FS_ERRORS = {
   ENOENT: 'O ficheiro ou a pasta não existe.', EACCES: 'Sem permissão para aceder a esse local.', EPERM: 'Sem permissão para aceder a esse local.',
   ENOSPC: 'Não há espaço livre suficiente no disco.', EBUSY: 'O ficheiro está a ser usado por outro programa.', ENOTDIR: 'O caminho indicado não é uma pasta.',
   EEXIST: 'Esse ficheiro ou pasta já existe.', EMFILE: 'Há demasiados ficheiros abertos. Feche outros programas e tente de novo.', EROFS: 'O destino só permite leitura.',
+  ENAMETOOLONG: 'O caminho é demasiado longo. Escolha uma pasta mais perto da raiz do disco.', EINVAL: 'O nome ou o caminho contém carateres que não são permitidos.',
+  EIO: 'Falhou a leitura ou a escrita no disco. Verifique se a unidade continua ligada.', ENODEV: 'A unidade indicada não está disponível.', ENXIO: 'A unidade indicada não está disponível.',
+  EISDIR: 'O caminho indicado é uma pasta, não um ficheiro.', ENOTEMPTY: 'A pasta não está vazia.',
 };
 /** Aplica `fn` a cada item com no máximo `limit` tarefas em simultâneo; o resultado mantém a ordem dos itens. */
 export async function mapLimit(items, limit, fn) {
@@ -105,6 +108,8 @@ export async function mapLimit(items, limit, fn) {
 export function ptError(e, fallback = 'Ocorreu um erro inesperado. Tente novamente.') {
   if (e?.code && FS_ERRORS[e.code]) return FS_ERRORS[e.code];
   const m = String(e?.message ?? '');
+  // a base de dados não abre em caminhos demasiado longos nem em locais sem escrita
+  if (/unable to open database/i.test(m)) return 'Não foi possível criar a cópia nesse local. O caminho pode ser demasiado longo ou não permitir escrita.';
   return /[ãõçáéíóúâêô]|\b(não|ficheiro|pasta|cópia|biblioteca|documento|indique|escolha|erro|já|está|inválid\w*|demasiad\w*|endereço|página|tente|serviço|servico)\b/i.test(m) ? m : fallback;
 }
 

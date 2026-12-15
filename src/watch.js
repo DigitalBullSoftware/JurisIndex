@@ -36,6 +36,8 @@ export async function setWatchConfig(input) {
     if (!path.isAbsolute(cfg.folder)) throw new Error('Indique o caminho completo da pasta (por exemplo C:\\Documentos\\Juridico).');
     const st = await fsp.stat(cfg.folder).catch(() => null);
     if (!st?.isDirectory()) throw new Error('Essa pasta não existe neste computador.');
+    // uma pasta que existe mas não se pode ler (sem permissão, unidade desligada) ficaria a vigiar em silêncio
+    await fsp.readdir(cfg.folder).catch((e) => { throw Object.assign(new Error('Sem permissão para ler essa pasta.'), { code: e.code }); });
   }
   store.setSetting('watch', JSON.stringify(cfg));
   if (metaCleaner) restart();
